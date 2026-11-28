@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep permissions exclusively in protected user_roles rows, not editable profiles or auth metadata, to prevent privilege escalation.
+- Financial writes and status transitions use authenticated PostgreSQL RPCs with row locks and idempotency; browser code never edits balances or settled ledgers.
+- Public pages provide the main navigation and signed-out views; private data requests execute only with a verified user and server-side/RPC authorization.
+- KYC documents use owner-scoped private storage paths and masked ID references; never expose private storage URLs as public media.
+- Support is one account-scoped conversation rendered with AI Elements; Gateway inference stays in an authenticated server streaming boundary.
