@@ -1,19 +1,29 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { useState } from 'react';
-import { Package, UtensilsCrossed, ShoppingBasket, Route as RouteIcon, ArrowRight, MapPin, Navigation, ChevronRight, ShieldCheck, BadgeCheck, Headphones, Bike, Clock3, Zap } from 'lucide-react';
+import { createFileRoute, Link, ClientOnly } from '@tanstack/react-router';
+import { lazy, Suspense, useState } from 'react';
+import { Package, UtensilsCrossed, ShoppingBasket, Route as RouteIcon, ArrowRight, MapPin, Navigation, ChevronRight, ShieldCheck, BadgeCheck, Headphones, Bike, Clock3, Zap, Car } from 'lucide-react';
 import { AppShell, PageHeading } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { BookingDialog } from '@/components/booking-dialog';
 import { WalletPanel } from '@/components/wallet-panel';
+import { useAccount } from '@/components/account-provider';
 import { pageMeta } from '@/lib/page-meta';
 import deliveryImage from '@/assets/hatid-delivery.asset.json';
 
+const RouteMap = lazy(() => import('@/components/route-map'));
+
 export const Route = createFileRoute('/')({ head: () => pageMeta('Hatid Express — Deliver with care', 'Book parcel, food, errand and multi-stop deliveries across the Philippines with HATID KO APPS.'), component: Index });
 function Index() {
+  const { settings } = useAccount();
   const [service, setService] = useState<string | null>(null);
   const [pickup, setPickup] = useState('');
   const [dropoff, setDropoff] = useState('');
-  const services = [{ name: 'Parcel Delivery', subtitle: 'Send with care', icon: Package, tone: '' }, { name: 'Food Delivery', subtitle: 'Cravings, delivered', icon: UtensilsCrossed, tone: 'gold' }, { name: 'Pabili & Errands', subtitle: 'Leave it to us', icon: ShoppingBasket, tone: 'green' }, { name: 'Multi-stop', subtitle: 'One pickup, many drops', icon: RouteIcon, tone: '' }];
+  const services = [
+    { name: 'Parcel Delivery', subtitle: 'Send with care', icon: Package, tone: '' },
+    { name: 'Food Delivery', subtitle: 'Cravings, delivered', icon: UtensilsCrossed, tone: 'gold' },
+    { name: 'Pabili & Errands', subtitle: 'Leave it to us', icon: ShoppingBasket, tone: 'green' },
+    { name: 'Multi-stop', subtitle: 'One pickup, many drops', icon: RouteIcon, tone: '' },
+    ...(settings?.passenger_ride_enabled ? [{ name: 'Passenger Ride', subtitle: 'Point-to-point ride', icon: Car, tone: 'gold' }] : []),
+  ];
   return <AppShell><PageHeading title="Magandang araw! 👋" subtitle="Where can we help you go today?" location/>
     <div className="home-grid"><div>
       <section className="express-banner"><img src={deliveryImage.url} alt="Hatid Ko delivery rider on a blue scooter with a gold parcel box"/><div className="banner-copy"><span className="eyebrow"><Zap size={12}/>YOUR EVERYDAY DELIVERY PARTNER</span><h2>Hatid with care.<br/>Delivered anywhere.</h2><p>From parcels to everyday essentials,<br className="banner-desktop"/> may kasama ka sa bawat hatid.</p><Button variant="gold" size="sm" onClick={() => setService('Parcel Delivery')}>Book a delivery <ArrowRight size={14}/></Button></div></section>
@@ -21,6 +31,11 @@ function Index() {
       <section className="route-builder"><div className="flex items-center justify-between mb-4"><h2 className="text-[17px] font-extrabold">Let’s get it delivered</h2><span className="flex items-center gap-1 text-[10px] text-success"><Clock3 size={12}/>On-demand delivery</span></div>
         <div className="field-route"><span className="route-dot"/><label className="route-field"><input aria-label="Pickup location" placeholder="Where are we picking up?" value={pickup} maxLength={300} onChange={e => setPickup(e.target.value)}/><Navigation size={15}/></label></div>
         <div className="field-route"><span className="route-dot destination"/><label className="route-field"><input aria-label="Drop-off location" placeholder="Where are we dropping off?" value={dropoff} maxLength={300} onChange={e => setDropoff(e.target.value)}/><MapPin size={15}/></label></div>
+        <ClientOnly fallback={<div className="mt-3 h-52 w-full rounded-xl border border-border bg-muted/40" />}>
+          <Suspense fallback={<div className="mt-3 h-52 w-full rounded-xl border border-border bg-muted/40" />}>
+            <RouteMap />
+          </Suspense>
+        </ClientOnly>
         <div className="flex items-center justify-between mt-4 gap-2"><Button variant="ghost" size="sm" className="text-primary px-0 text-xs" onClick={() => setService('One Stop, Multiple Delivery')}><RouteIcon size={14}/>Add multiple drop-offs</Button><Button onClick={() => setService('Parcel Delivery')} size="sm">Get a quote <ArrowRight/></Button></div>
       </section>
       <div className="trust-strip"><span><ShieldCheck size={15}/>Privacy-first & secure</span><span><BadgeCheck size={15}/>Verified rider partners</span><span><Headphones size={15}/>Support that cares</span></div>

@@ -224,6 +224,44 @@ export type Database = {
           },
         ]
       }
+      budget_stock_monitoring: {
+        Row: {
+          critical_threshold: number
+          id: number
+          low_stock_threshold: number
+          monitoring_enabled: boolean
+          target_stock: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          critical_threshold?: number
+          id?: number
+          low_stock_threshold?: number
+          monitoring_enabled?: boolean
+          target_stock?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          critical_threshold?: number
+          id?: number
+          low_stock_threshold?: number
+          monitoring_enabled?: boolean
+          target_stock?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_stock_monitoring_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_loans: {
         Row: {
           admin_notes: string | null
@@ -757,6 +795,60 @@ export type Database = {
           },
         ]
       }
+      wallet_transfers: {
+        Row: {
+          admin_balance_after: number
+          admin_balance_before: number
+          admin_id: string
+          amount: number
+          created_at: string
+          id: string
+          notes: string
+          reference_code: string
+          target_balance_after: number
+          target_user_id: string
+        }
+        Insert: {
+          admin_balance_after: number
+          admin_balance_before: number
+          admin_id: string
+          amount: number
+          created_at?: string
+          id?: string
+          notes?: string
+          reference_code: string
+          target_balance_after: number
+          target_user_id: string
+        }
+        Update: {
+          admin_balance_after?: number
+          admin_balance_before?: number
+          admin_id?: string
+          amount?: number
+          created_at?: string
+          id?: string
+          notes?: string
+          reference_code?: string
+          target_balance_after?: number
+          target_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transfers_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transfers_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           balance: number
@@ -821,6 +913,15 @@ export type Database = {
         Args: { p_status: string; p_stop: string }
         Returns: undefined
       }
+      configure_budget_stock_monitoring: {
+        Args: {
+          p_critical_threshold: number
+          p_low_stock_threshold: number
+          p_monitoring_enabled: boolean
+          p_target_stock: number
+        }
+        Returns: Json
+      }
       create_booking: {
         Args: {
           p_payment: string
@@ -832,6 +933,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_budget_stock_status: { Args: never; Returns: Json }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       request_account_deletion: { Args: never; Returns: undefined }
       request_investigation: {
@@ -848,6 +950,10 @@ export type Database = {
         }
         Returns: string
       }
+      set_super_admin_budget: {
+        Args: { p_new_budget: number; p_notes?: string }
+        Returns: number
+      }
       submit_kyc: {
         Args: {
           p_documents: Json
@@ -861,6 +967,15 @@ export type Database = {
       submit_rating: {
         Args: { p_booking: string; p_comment: string; p_stars: number }
         Returns: undefined
+      }
+      transfer_budget_to_user: {
+        Args: {
+          p_amount: number
+          p_notes?: string
+          p_reference_code: string
+          p_target_user_id: string
+        }
+        Returns: string
       }
       transition_booking: {
         Args: { p_booking: string; p_status: string }

@@ -15,6 +15,13 @@
       "when": 1795874892621,
       "tag": "0001_hatid_atomic_workflows",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795948154374,
+      "tag": "0002_mvp_admin_budget_stock_aub",
+      "breakpoints": true
     }
   ]
 }
