@@ -11,10 +11,17 @@ export const defaultSettings = {
   minimumWithdrawal: 100,
   adReward: 0.25,
 };
-export const vehicles = ['Bicycle', 'E-Bike', 'Motorcycle', 'Private Car', 'Van/Truck'] as const;
+export const vehicles = ["Bicycle", "E-Bike", "Motorcycle", "Private Car", "Van/Truck"] as const;
 export type Vehicle = (typeof vehicles)[number];
-const baseRates: Record<Vehicle, number> = { Bicycle: 40, 'E-Bike': 50, Motorcycle: 65, 'Private Car': 150, 'Van/Truck': 350 };
-export const money = (value: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(value);
+const baseRates: Record<Vehicle, number> = {
+  Bicycle: 40,
+  "E-Bike": 50,
+  Motorcycle: 65,
+  "Private Car": 150,
+  "Van/Truck": 350,
+};
+export const money = (value: number) =>
+  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
 export const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 export function quoteDelivery(vehicle: Vehicle, stops: number, holiday = false) {
   const base = roundMoney(baseRates[vehicle] * stops);
@@ -30,5 +37,11 @@ export function commissionSplit(fare: number, referred: boolean, holiday: boolea
   const insurance = roundMoney(fare * 0.02);
   const events = roundMoney(fare * 0.01);
   const referral = referred ? roundMoney(fare * 0.01) : 0;
-  return { owner, insurance, events, referral, rider: roundMoney(fare - owner - insurance - events - referral) };
+  return {
+    owner,
+    insurance,
+    events,
+    referral,
+    rider: roundMoney(fare - owner - insurance - events - referral),
+  };
 }

@@ -12,8 +12,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Toaster } from '@/components/ui/sonner';
-import { AccountProvider } from '@/components/account-provider';
+import { Toaster } from "@/components/ui/sonner";
+import { AccountProvider } from "@/components/account-provider";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 function NotFoundComponent() {
   return (
@@ -84,10 +85,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "HATID KO APPS" },
-      { name: "description", content: "Your everyday delivery, shopping and wallet kasama in the Philippines." },
+      {
+        name: "description",
+        content: "Your everyday delivery, shopping and wallet kasama in the Philippines.",
+      },
       { name: "author", content: "Hatid Ko Platform Management" },
       { property: "og:title", content: "HATID KO APPS" },
-      { property: "og:description", content: "Your everyday delivery, shopping and wallet kasama in the Philippines." },
+      {
+        property: "og:description",
+        content: "Your everyday delivery, shopping and wallet kasama in the Philippines.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0B3D91" },
@@ -103,7 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.json" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -132,7 +142,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AccountProvider><Outlet /><Toaster richColors /></AccountProvider>
+      <AccountProvider>
+        <Outlet />
+        <Toaster richColors />
+      </AccountProvider>
+      <SpeedInsights />
     </QueryClientProvider>
   );
 }
