@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 export type RouteEstimate = {
   distanceKm: number;
@@ -22,34 +22,34 @@ export default function RouteMap({
   const dropoffMarkerRef = useRef<L.CircleMarker | null>(null);
   const [pickup, setPickup] = useState<[number, number]>(DEFAULT_PICKUP);
   const [dropoff, setDropoff] = useState<[number, number]>(DEFAULT_DROPOFF);
-  const [pinMode, setPinMode] = useState<'pickup' | 'dropoff'>('pickup');
+  const [pinMode, setPinMode] = useState<"pickup" | "dropoff">("pickup");
   const [estimate, setEstimate] = useState<RouteEstimate | null>(null);
-  const [routingError, setRoutingError] = useState('');
+  const [routingError, setRoutingError] = useState("");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, { zoomControl: true }).setView(DEFAULT_PICKUP, 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
+      attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
 
     pickupMarkerRef.current = L.circleMarker(DEFAULT_PICKUP, {
       radius: 8,
-      color: '#0B3D91',
-      fillColor: '#0B3D91',
+      color: "#0B3D91",
+      fillColor: "#0B3D91",
       fillOpacity: 0.9,
     })
-      .bindTooltip('Pickup', { permanent: false })
+      .bindTooltip("Pickup", { permanent: false })
       .addTo(map);
 
     dropoffMarkerRef.current = L.circleMarker(DEFAULT_DROPOFF, {
       radius: 8,
-      color: '#D4AF37',
-      fillColor: '#D4AF37',
+      color: "#D4AF37",
+      fillColor: "#D4AF37",
       fillOpacity: 0.95,
     })
-      .bindTooltip('Drop-off', { permanent: false })
+      .bindTooltip("Drop-off", { permanent: false })
       .addTo(map);
 
     mapRef.current = map;
@@ -64,17 +64,17 @@ export default function RouteMap({
     if (!map) return;
     const handleClick = (e: L.LeafletMouseEvent) => {
       const coords: [number, number] = [e.latlng.lat, e.latlng.lng];
-      if (pinMode === 'pickup') {
+      if (pinMode === "pickup") {
         setPickup(coords);
-        setPinMode('dropoff');
+        setPinMode("dropoff");
       } else {
         setDropoff(coords);
-        setPinMode('pickup');
+        setPinMode("pickup");
       }
     };
-    map.on('click', handleClick);
+    map.on("click", handleClick);
     return () => {
-      map.off('click', handleClick);
+      map.off("click", handleClick);
     };
   }, [pinMode]);
 
@@ -84,13 +84,17 @@ export default function RouteMap({
 
     let cancelled = false;
     async function fetchRoute() {
-      setRoutingError('');
+      setRoutingError("");
       try {
         const url = `https://router.project-osrm.org/route/v1/driving/${pickup[1]},${pickup[0]};${dropoff[1]},${dropoff[0]}?overview=full&geometries=geojson`;
         const response = await fetch(url);
-        if (!response.ok) throw new Error('OSRM routing unavailable');
+        if (!response.ok) throw new Error("OSRM routing unavailable");
         const data = (await response.json()) as {
-          routes?: Array<{ distance: number; duration: number; geometry?: { coordinates: Array<[number, number]> } }>;
+          routes?: Array<{
+            distance: number;
+            duration: number;
+            geometry?: { coordinates: Array<[number, number]> };
+          }>;
         };
         const route = data.routes?.[0];
         if (!route || cancelled) return;
@@ -101,13 +105,19 @@ export default function RouteMap({
         setEstimate(next);
         onEstimate?.(next);
         if (mapRef.current && route.geometry?.coordinates) {
-          const latlngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
+          const latlngs = route.geometry.coordinates.map(
+            ([lng, lat]) => [lat, lng] as [number, number],
+          );
           if (routeLayerRef.current) routeLayerRef.current.remove();
-          routeLayerRef.current = L.polyline(latlngs, { color: '#0B3D91', weight: 4, opacity: 0.85 }).addTo(mapRef.current);
+          routeLayerRef.current = L.polyline(latlngs, {
+            color: "#0B3D91",
+            weight: 4,
+            opacity: 0.85,
+          }).addTo(mapRef.current);
           mapRef.current.fitBounds(routeLayerRef.current.getBounds(), { padding: [24, 24] });
         }
       } catch {
-        if (!cancelled) setRoutingError('OSRM route estimate temporarily unavailable.');
+        if (!cancelled) setRoutingError("OSRM route estimate temporarily unavailable.");
       }
     }
     void fetchRoute();
@@ -119,14 +129,20 @@ export default function RouteMap({
   return (
     <div className="mt-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>Tap map to set <strong>{pinMode === 'pickup' ? 'Pickup' : 'Drop-off'}</strong> pin (OpenStreetMap + OSRM)</span>
+        <span>
+          Tap map to set <strong>{pinMode === "pickup" ? "Pickup" : "Drop-off"}</strong> pin
+          (OpenStreetMap + OSRM)
+        </span>
         {estimate && (
           <span className="font-semibold text-foreground">
             {estimate.distanceKm} km · ~{estimate.durationMin} min
           </span>
         )}
       </div>
-      <div ref={containerRef} className="h-52 w-full rounded-xl border border-border overflow-hidden z-0" />
+      <div
+        ref={containerRef}
+        className="h-52 w-full rounded-xl border border-border overflow-hidden z-0"
+      />
       {routingError && <p className="text-xs text-muted-foreground">{routingError}</p>}
     </div>
   );
