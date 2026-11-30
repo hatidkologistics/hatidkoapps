@@ -3,6 +3,8 @@
 - [ ] Cloud, profiles, secure role switching and private KYC
 - [ ] Atomic bookings, wallet ledger, checkout and financial rules
 - [ ] Rider and seller workflows, ratings and recruitment
-- [ ] Protected admin, compliance controls, investigations and payouts
+- [x] Management dashboard: budget, stock monitoring, wallet transfers and transfer history
+- [ ] Management: cash-in/cash-out review screen, account reviews, investigations and payouts
 - [ ] AI support (one ongoing conversation saved to the account in Cloud)
 - [ ] Legal pages, verification and production readiness
+- [ ] From the "Update HATID KO APPS" brief (waiting on the user's go-ahead, one area at a time): logo background and floating cards; one-way motorcycle booking and order merging; photo proof and customer verification; live ETA, alerts and break time; reward wallet, pioneer/referral rewards, seller bond and ad slots; QR cash-in settings, account search, radar and feature switches

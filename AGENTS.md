@@ -35,3 +35,4 @@ use the editor.
 - Public pages provide the main navigation and signed-out views; private data requests execute only with a verified user and server-side/RPC authorization.
 - KYC documents use owner-scoped private storage paths and masked ID references; never expose private storage URLs as public media.
 - Support is one account-scoped conversation rendered with AI Elements; Gateway inference stays in an authenticated server streaming boundary.
+- The management dashboard is rendered only for accounts whose user_roles include super_admin, and every action goes through a super_admin-checked RPC; the role check in the page is display only.
