@@ -1,279 +1,217 @@
-import { useState, type FormEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Gauge, History, Landmark, Search, Send, X } from "lucide-react";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Wallet,
+  Send,
+  RefreshCw,
+  ShieldAlert,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { money, roundMoney } from "@/lib/hatid-rules";
-import {
-  configureBudgetStockMonitoring,
-  getBudgetStockStatus,
-  setSuperAdminBudget,
-  transferBudgetToUser,
-} from "@/lib/hatid.functions";
-
-type StockStatus = Awaited<ReturnType<typeof getBudgetStockStatus>>;
-type Recipient = { id: string; full_name: string; wallet_code: string; kyc_status: string };
-
-const MAX_TRANSFER = 10000000;
-const statusLabels: Record<StockStatus["status"], string> = {
-  healthy: "Healthy",
-  low_stock: "Low stock",
-  critical: "Critical",
-  disabled: "Monitoring off",
-};
-const statusHints: Record<StockStatus["status"], string> = {
-  healthy: "The budget is above your low-stock level.",
-  low_stock: "The budget is at or below your low-stock level. Plan a top-up.",
-  critical: "The budget is at or below your critical level. Top up before sending more transfers.",
-  disabled: "Stock monitoring is switched off, so no level warnings are shown.",
-};
-const failureText = (failure: unknown, fallback: string) =>
-  failure instanceof Error && failure.message ? failure.message : fallback;
-const newReference = () =>
-  `TRF-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-const dateTime = (value: string) =>
-  new Intl.DateTimeFormat("en-PH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Manila",
-  }).format(new Date(value));
+import { money } from "@/lib/hatid-rules";
+import { useAccount } from "./account-provider";
+import { ControllerPanel } from "./controller-panel";
 
 export function AdminDashboard() {
+  const { user, account, refresh } = useAccount();
   const queryClient = useQueryClient();
-  const fetchStatus = useServerFn(getBudgetStockStatus);
-  const status = useQuery({ queryKey: ["admin", "budget-status"], queryFn: () => fetchStatus() });
-  const reload = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
+  const [targetWalletCode, setTargetWalletCode] = useState("");
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  if (status.isPending)
+  const rolesList = account?.roles ?? [];
+  const isSuperAdmin = rolesList.includes("super_admin");
+
+  const walletQuery = useQuery({
+    queryKey: ["admin", "wallet", user?.id],
+    enabled: !!user && isSuperAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("wallets")
+        .select("id,balance,reward_balance,updated_at")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as {
+        id: string;
+        balance: number;
+        reward_balance?: number;
+        updated_at: string;
+      } | null;
+    },
+  });
+
+  async function handleSuperAdminTransfer() {
+    const cleanCode = targetWalletCode.trim().toUpperCase();
+    const num = Number(amount);
+
+    if (!cleanCode) {
+      toast.error("Ilagay ang wallet code ng pagpapadalhan (customer, rider, o seller).");
+      return;
+    }
+
+    if (!Number.isFinite(num) || num <= 0) {
+      toast.error("Maglagay ng valid na halagang mas mataas sa 0.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.rpc("super_admin_transfer_to_user", {
+        p_recipient_wallet_code: cleanCode,
+        p_amount: num,
+        p_note: note.trim() || "Super Admin wallet credit transfer",
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      setTargetWalletCode("");
+      setAmount("");
+      setNote("");
+      await Promise.all([
+        walletQuery.refetch(),
+        queryClient.invalidateQueries({ queryKey: ["controller"] }),
+        refresh(),
+      ]);
+      toast.success(`Naipadala ang ${money(num)} credit sa wallet ${cleanCode}.`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Hindi naipadala ang transfer sa user wallet.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (!user) {
     return (
-      <div className="admin-card" aria-busy="true">
-        <p className="text-sm text-muted-foreground">Loading budget…</p>
+      <div className="notice">
+        <ShieldAlert size={17} className="inline mr-2" />
+        Mag-sign in muna para ma-access ang Admin Wallet at Controller.
       </div>
     );
-  if (status.isError)
+  }
+
+  if (!isSuperAdmin) {
     return (
-      <div className="admin-card">
-        <p role="alert" className="text-sm text-destructive">
-          {failureText(status.error, "Unable to load the budget.")}
-        </p>
-        <Button variant="outline" className="mt-3" onClick={() => void status.refetch()}>
-          Try again
-        </Button>
+      <div className="form-stack">
+        <div className="notice">
+          <ShieldAlert size={17} className="inline mr-2" />
+          Ang Super Admin Wallet Transfer ay para lamang sa <strong>super_admin</strong>. Puwede
+          kang mag-transfer ng sarili mong <strong>wallet credit</strong> (hindi rewards) sa{" "}
+          <strong>My Pitaka</strong>.
+        </div>
+        <ControllerPanel />
       </div>
     );
-  const data = status.data;
+  }
+
+  const currentCredit = Number(walletQuery.data?.balance ?? account?.wallet?.balance ?? 0);
+
   return (
-    <div className="admin-grid">
-      <BudgetCard status={data} onSaved={reload} />
-      <MonitoringCard key={data.updated_at} status={data} onSaved={reload} />
-      <TransferCard balance={Number(data.balance)} onSaved={reload} />
-      <TransferHistory />
+    <div className="form-stack">
+      <section className="admin-card" aria-label="Super Admin Wallet Transfer">
+        <div className="admin-card-head">
+          <h2>
+            <Wallet size={17} />
+            Super Admin Wallet Transfer
+          </h2>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              void walletQuery.refetch();
+              void refresh();
+            }}
+          >
+            <RefreshCw size={14} className="mr-1" />
+            Refresh
+          </Button>
+        </div>
+
+        <p className="text-xs text-muted-foreground mt-1">
+          Magpadala ng wallet credit sa kahit sinong app user (customer, rider, o seller) gamit
+          ang kanilang Wallet Code.
+        </p>
+
+        <div className="admin-stats mt-3">
+          <div>
+            <small>Admin Credit Balance</small>
+            <strong>{money(currentCredit)}</strong>
+          </div>
+          <div>
+            <small>Admin Wallet Code</small>
+            <strong>{account?.profile?.wallet_code ?? "—"}</strong>
+          </div>
+          <div>
+            <small>Role Access</small>
+            <strong>super_admin</strong>
+          </div>
+        </div>
+
+        <div className="form-stack mt-4">
+          <div>
+            <label className="form-label" htmlFor="target-wallet-code">
+              Recipient Wallet Code (Customer / Rider / Seller)
+            </label>
+            <Input
+              id="target-wallet-code"
+              value={targetWalletCode}
+              onChange={(e) => setTargetWalletCode(e.target.value.toUpperCase())}
+              placeholder="Halimbawa: HK-123456"
+            />
+          </div>
+
+          <div>
+            <label className="form-label" htmlFor="admin-transfer-amount">
+              Credit Amount (₱)
+            </label>
+            <Input
+              id="admin-transfer-amount"
+              type="number"
+              min="1"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Halimbawa: 250"
+            />
+          </div>
+
+          <div>
+            <label className="form-label" htmlFor="admin-transfer-note">
+              Note (optional)
+            </label>
+            <Input
+              id="admin-transfer-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Incentive, load credit, o support adjustment"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="gold"
+            disabled={submitting}
+            onClick={() => void handleSuperAdminTransfer()}
+          >
+            <Send size={15} className="mr-1" />
+            {submitting ? "Sending credit…" : "Transfer Credit to User"}
+          </Button>
+        </div>
+      </section>
+
+      <ControllerPanel />
     </div>
   );
 }
 
-function BudgetCard({ status, onSaved }: { status: StockStatus; onSaved: () => Promise<void> }) {
-  const balance = Number(status.balance);
-  const target = Number(status.target_stock);
-  const [amount, setAmount] = useState("");
-  const [notes, setNotes] = useState("");
-  const [error, setError] = useState("");
-  const save = useServerFn(setSuperAdminBudget);
-  const mutation = useMutation({
-    mutationFn: save,
-    onSuccess: async () => {
-      await onSaved();
-      setAmount("");
-      setNotes("");
-      toast.success("Budget updated and recorded in the ledger.");
-    },
-    onError: (failure) => setError(failureText(failure, "Unable to update the budget.")),
-  });
-  const next = amount === "" ? null : roundMoney(Number(amount));
-  const change = next === null ? 0 : roundMoney(next - balance);
-  const fill = target > 0 ? Math.min(100, Math.round((balance / target) * 100)) : 0;
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    if (next === null || !Number.isFinite(next) || next < 0) {
-      setError("Enter a budget amount of ₱0.00 or more.");
-      return;
-    }
-    if (change === 0) {
-      setError("That is already the current budget.");
-      return;
-    }
-    mutation.mutate({ data: { newBudget: next, notes } });
-  }
-  return (
-    <section className="admin-card" aria-labelledby="budget-heading">
-      <div className="admin-card-head">
-        <h2 id="budget-heading">
-          <Landmark size={17} />
-          Management budget
-        </h2>
-        <span className={`status-pill ${status.status}`}>{statusLabels[status.status]}</span>
-      </div>
-      <p className="admin-balance" data-testid="budget-balance">
-        {money(balance)}
-      </p>
-      <p className="text-xs text-muted-foreground">{statusHints[status.status]}</p>
-      <div
-        className="stock-meter"
-        role="img"
-        aria-label={`Budget is at ${fill}% of the target stock`}
-      >
-        <span style={{ width: `${fill}%` }} className={status.status} />
-      </div>
-      <div className="admin-stats">
-        <div>
-          <small>Target stock</small>
-          <strong>{money(target)}</strong>
-        </div>
-        <div>
-          <small>Low-stock level</small>
-          <strong>{money(Number(status.low_stock_threshold))}</strong>
-        </div>
-        <div>
-          <small>Critical level</small>
-          <strong>{money(Number(status.critical_threshold))}</strong>
-        </div>
-      </div>
-      <form className="form-stack mt-5" onSubmit={submit}>
-        <label>
-          <span className="form-label">Set budget to (₱)</span>
-          <input
-            className="form-control"
-            type="number"
-            inputMode="decimal"
-            step=".01"
-            min={0}
-            max={99999999999.99}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          <span className="form-label">Reason for the change (optional)</span>
-          <input
-            className="form-control"
-            maxLength={300}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Monthly top-up"
-          />
-        </label>
-        {next !== null && change !== 0 && Number.isFinite(change) && (
-          <div className="quote-line">
-            <span>Change to the budget</span>
-            <strong className={change < 0 ? "text-destructive" : "text-success"}>
-              {change > 0 ? "+" : "−"}
-              {money(Math.abs(change))}
-            </strong>
-          </div>
-        )}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? "Saving…" : "Update budget"}
-        </Button>
-      </form>
-    </section>
-  );
-}
-
-function MonitoringCard({
-  status,
-  onSaved,
-}: {
-  status: StockStatus;
-  onSaved: () => Promise<void>;
-}) {
-  const [target, setTarget] = useState(String(status.target_stock));
-  const [low, setLow] = useState(String(status.low_stock_threshold));
-  const [critical, setCritical] = useState(String(status.critical_threshold));
-  const [enabled, setEnabled] = useState(status.monitoring_enabled);
-  const [error, setError] = useState("");
-  const save = useServerFn(configureBudgetStockMonitoring);
-  const mutation = useMutation({
-    mutationFn: save,
-    onSuccess: async () => {
-      await onSaved();
-      toast.success("Stock monitoring settings saved.");
-    },
-    onError: (failure) => setError(failureText(failure, "Unable to save the settings.")),
-  });
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    const values = [target, low, critical].map((value) => roundMoney(Number(value)));
-    const [targetStock = NaN, lowStockThreshold = NaN, criticalThreshold = NaN] = values;
-    if (values.some((value) => !Number.isFinite(value) || value < 0)) {
-      setError("Enter amounts of ₱0.00 or more.");
-      return;
-    }
-    if (criticalThreshold > lowStockThreshold) {
-      setError("The critical level cannot be higher than the low-stock level.");
-      return;
-    }
-    mutation.mutate({
-      data: { targetStock, lowStockThreshold, criticalThreshold, monitoringEnabled: enabled },
-    });
-  }
-  return (
-    <section className="admin-card" aria-labelledby="monitoring-heading">
-      <div className="admin-card-head">
-        <h2 id="monitoring-heading">
-          <Gauge size={17} />
-          Stock monitoring
-        </h2>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Choose when the budget should be flagged as running low.
-      </p>
-      <form className="form-stack mt-5" onSubmit={submit}>
-        <label className="switch-row">
-          <span>
-            <strong>Monitor budget levels</strong>
-            <small>Show low-stock and critical warnings on this page.</small>
-          </span>
-          <Switch
-            checked={enabled}
-            onCheckedChange={setEnabled}
-            aria-label="Monitor budget levels"
-          />
-        </label>
-        <label>
-          <span className="form-label">Target stock (₱)</span>
-          <input
-            className="form-control"
-            type="number"
-            inputMode="decimal"
-            step=".01"
-            min={0}
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          <span className="form-label">Low-stock level (₱)</span>
-          <input
-            className="form-control"
-            type="number"
-            inputMode="decimal"
-            step=".01"
-            min={0}
-            value={low}
-            onChange={(e) => setLow(e.target.value)}
             required
           />
         </label>
