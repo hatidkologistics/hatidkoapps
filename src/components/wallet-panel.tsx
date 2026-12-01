@@ -1,14 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { Wallet, Plus, ArrowUpRight, Eye } from "lucide-react";
+import { Wallet, Plus, ArrowUpRight, Eye, Send } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/hatid-rules";
 import { useAccount } from "./account-provider";
 import { WalletAction } from "./wallet-action";
+import { WalletTransfer } from "./wallet-transfer";
+
 export function WalletPanel() {
   const [visible, setVisible] = useState(true);
   const { user, account } = useAccount();
   const [action, setAction] = useState<"deposit" | "withdrawal" | null>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
+
   return (
     <>
       <div className="wallet-panel">
@@ -45,6 +49,14 @@ export function WalletPanel() {
                 <ArrowUpRight />
                 Cash Out
               </Button>
+              <Button
+                variant="wallet"
+                className="col-span-2"
+                onClick={() => setTransferOpen(true)}
+              >
+                <Send size={15} />
+                Transfer to Pitaka
+              </Button>
             </>
           ) : (
             <>
@@ -74,6 +86,12 @@ export function WalletPanel() {
           }}
         />
       )}
+      {user && (
+        <WalletTransfer
+          open={transferOpen}
+          onOpenChange={(open) => setTransferOpen(open)}
+        />
+      )}
     </>
   );
-}
+      }
