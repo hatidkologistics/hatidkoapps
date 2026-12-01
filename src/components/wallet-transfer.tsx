@@ -20,6 +20,8 @@ type WalletTransferProps = {
   onOpenChange: (open: boolean) => void;
 };
 
+const WALLET_CODE_REGEX = /^[A-Z0-9-]{4,32}$/;
+
 export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   const { account, refresh } = useAccount();
   const [recipientCode, setRecipientCode] = useState("");
@@ -27,27 +29,37 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Tanging wallet credit (`balance`) ang puwedeng i-transfer; hindi ang reward balance
-  const availableCredit = Number(account?.wallet?.balance ?? 0);
+  // Tanging available wallet credit (`balance`) ang puwedeng i-transfer; nakahiwalay ang reward balance
+  const rawBalance = Number(account?.wallet?.balance ?? 0);
+  const availableCredit = Number.isFinite(rawBalance) && rawBalance > 0 ? rawBalance : 0;
+  const ownWalletCode = (account?.profile?.wallet_code ?? "").trim().toUpperCase();
 
   async function handleTransfer(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
+
     const cleanCode = recipientCode.trim().toUpperCase();
     const num = Number(amount);
+    const cleanNote = note.trim().slice(0, 140);
 
-    if (!cleanCode) {
-      toast.error("Ilagay ang wallet code ng pagpapadalhan.");
+    if (!cleanCode || !WALLET_CODE_REGEX.test(cleanCode)) {
+      toast.error("Maglagay ng valid na Recipient Wallet Code (hal. HK-BOT-RIDER1).");
+      return;
+    }
+
+    if (ownWalletCode && cleanCode === ownWalletCode) {
+      toast.error("Hindi puwedeng mag-transfer ng credit sa sarili mong wallet.");
       return;
     }
 
     if (!Number.isFinite(num) || num <= 0) {
-      toast.error("Maglagay ng valid na halaga.");
+      toast.error("Maglagay ng valid na halagang mas mataas sa ₱0.");
       return;
     }
 
     if (num > availableCredit) {
       toast.error(
-        "Kulang ang iyong Wallet Credit. Hindi puwedeng i-transfer ang reward points/balance.",
+        "Kulang ang iyong Wallet Credit. Ang reward balance ay hindi puwedeng i-transfer.",
       );
       return;
     }
@@ -57,7 +69,7 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
       const { error } = await supabase.rpc("transfer_user_pitaka", {
         p_recipient_wallet_code: cleanCode,
         p_amount: num,
-        p_note: note.trim() || "User wallet credit transfer",
+        p_note: cleanNote || "User wallet credit transfer",
       });
 
       if (error) {
@@ -80,7 +92,12 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!submitting) onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -97,8 +114,8 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
           <div className="notice text-xs flex items-start gap-2">
             <AlertCircle size={16} className="shrink-0 mt-0.5" />
             <span>
-              Available Wallet Credit: <strong>{money(availableCredit)}</strong>. Ang rewards ay
-              hindi puwedeng i-transfer sa ibang user.
+              Available Wallet Credit: <strong>{money(availableCredit)}</strong>. Ang reward
+              balance ay nakahiwalay at hindi puwedeng i-transfer.
             </span>
           </div>
 
@@ -110,7 +127,9 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
               id="transfer-recipient-code"
               value={recipientCode}
               onChange={(e) => setRecipientCode(e.target.value.toUpperCase())}
-              placeholder="Halimbawa: HK-654321"
+              placeholder="Halimbawa: HK-BOT-RIDER1"
+              maxLength={32}
+              disabled={submitting}
               required
             />
           </div>
@@ -126,7 +145,8 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
               step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="Halimbawa: 100"
+              placeholder="Halimbawa: 50"
+              disabled={submitting}
               required
             />
           </div>
@@ -140,6 +160,8 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Halimbawa: Bayad sa hatid o pabili"
+              maxLength={140}
+              disabled={submitting}
             />
           </div>
 
@@ -152,7 +174,7 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
             >
               Cancel
             </Button>
-            <Button type="submit" variant="gold" disabled={submitting}>
+            <Button type="submit" disabled={submitting}>
               {submitting ? "Transferring…" : "Send Wallet Credit"}
             </Button>
           </DialogFooter>
@@ -161,4 +183,3 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
     </Dialog>
   );
 }
-
