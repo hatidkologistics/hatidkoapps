@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { AppShell, PageHeading } from "@/components/app-shell";
 import { WalletPanel } from "@/components/wallet-panel";
+import { ControllerPanel } from "@/components/controller-panel";
 import { Button } from "@/components/ui/button";
 import { pageMeta } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/profile")({
   head: () =>
     pageMeta(
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/profile")({
     ),
   component: Profile,
 });
+
 function Profile() {
   return (
     <AppShell>
@@ -76,6 +79,9 @@ function Profile() {
               <span>No ratings yet</span>
             </div>
           </section>
+          <div className="mt-4">
+            <ControllerPanel />
+          </div>
           <section className="profile-section">
             {[
               { to: "/recruitment" as const, icon: ShieldCheck, label: "Verify my account" },
