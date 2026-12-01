@@ -13,79 +13,86 @@ export function WalletPanel() {
   const [action, setAction] = useState<"deposit" | "withdrawal" | null>(null);
   const [transferOpen, setTransferOpen] = useState(false);
 
+  const creditBalance = Number(account?.wallet?.balance ?? 0);
+  const rewardBalance = Number(account?.wallet?.reward_balance ?? 0);
+  const walletCode = account?.profile?.wallet_code ?? "HK-PENDING";
+
   return (
     <>
       <div className="wallet-panel">
-        <div className="wallet-label">
-          <span className="flex items-center gap-2">
-            <Wallet size={17} />
-            My Pitaka
-          </span>
+        <div className="wallet-head">
+          <div>
+            <small className="text-xs opacity-80">Hatid Pitaka · {walletCode}</small>
+            <div className="flex items-center gap-2 mt-0.5">
+              <Wallet size={17} />
+              <strong>{visible ? money(creditBalance) : "₱••••••"}</strong>
+            </div>
+            <small className="text-xs opacity-80">
+              Reward Wallet: {visible ? money(rewardBalance) : "₱••••"} (Non-transferable)
+            </small>
+          </div>
+
           <Button
-            variant="wallet"
-            size="icon"
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setVisible((prev) => !prev)}
             aria-label="Toggle balance visibility"
-            onClick={() => setVisible((value) => !value)}
           >
-            <Eye />
+            <Eye size={15} />
           </Button>
         </div>
-        <div className="balance">
-          {visible ? money(Number(account?.wallet?.balance ?? 0)) : "₱ ••••••"}
+
+        <div className="wallet-actions mt-3">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setAction("deposit")}
+          >
+            <Plus size={15} className="mr-1" />
+            Cash In
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setAction("withdrawal")}
+          >
+            <ArrowUpRight size={15} className="mr-1" />
+            Cash Out
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="col-span-2"
+            onClick={() => setTransferOpen(true)}
+          >
+            <Send size={15} className="mr-1" />
+            Transfer to Pitaka
+          </Button>
         </div>
-        <p className="wallet-id">
-          {user
-            ? (account?.profile.wallet_code ?? "Loading wallet…")
-            : "Sign in to access your wallet"}
-        </p>
-        <div className="wallet-actions">
-          {user ? (
-            <>
-              <Button variant="gold" onClick={() => setAction("deposit")}>
-                <Plus />
-                Cash In
-              </Button>
-              <Button variant="wallet" onClick={() => setAction("withdrawal")}>
-                <ArrowUpRight />
-                Cash Out
-              </Button>
-              <Button
-                variant="wallet"
-                className="col-span-2"
-                onClick={() => setTransferOpen(true)}
-              >
-                <Send size={15} />
-                Transfer to Pitaka
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="gold" asChild>
-                <Link to="/auth">
-                  <Plus />
-                  Cash In
-                </Link>
-              </Button>
-              <Button variant="wallet" asChild>
-                <Link to="/auth">
-                  <ArrowUpRight />
-                  Cash Out
-                </Link>
-              </Button>
-            </>
-          )}
+
+        <div className="mt-2">
+          <Link to="/profile" className="text-xs underline opacity-90">
+            View profile & wallet details
+          </Link>
         </div>
       </div>
-      {action && (
+
+      {user && action && (
         <WalletAction
-          key={action}
-          type={action}
+          mode={action}
           open
           onOpenChange={(open) => {
             if (!open) setAction(null);
           }}
         />
       )}
+
       {user && (
         <WalletTransfer
           open={transferOpen}
@@ -94,4 +101,4 @@ export function WalletPanel() {
       )}
     </>
   );
-      }
+}
