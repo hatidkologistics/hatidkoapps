@@ -78,11 +78,7 @@ export const Route = createFileRoute("/api/support")({
         if (saved.error)
           return Response.json({ error: "Unable to save your message" }, { status: 500 });
         history.push({ role: "user", content: parsed.data.text });
-        const { data: settings } = await client
-          .from("platform_settings")
-          .select("*")
-          .eq("id", 1)
-          .single();
+        const { data: settings } = await client.rpc("get_public_settings").single();
         const encoder = new TextEncoder();
         const body = new ReadableStream<Uint8Array>({
           async start(controller) {

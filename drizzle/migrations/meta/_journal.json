@@ -22,6 +22,13 @@
       "when": 1795948154374,
       "tag": "0002_mvp_admin_budget_stock_aub",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796136002311,
+      "tag": "0003_security_tighten_roles_kyc_stops_settings_products",
+      "breakpoints": true
     }
   ]
 }

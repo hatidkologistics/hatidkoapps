@@ -956,6 +956,21 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_public_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          credit_loan_enabled: boolean
+          holiday_label: string
+          holiday_mode_enabled: boolean
+          holiday_rate_bonus: number
+          loan_interest_rate: number
+          long_term_days: number
+          max_active_rider_deliveries: number
+          min_cod_rider_balance: number
+          passenger_ride_enabled: boolean
+          short_term_days: number
+        }[]
+      }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       request_account_deletion: {
         Args: Record<PropertyKey, never>

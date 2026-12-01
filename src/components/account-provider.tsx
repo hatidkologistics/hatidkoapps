@@ -54,11 +54,7 @@ function useAccountState() {
   const settings = useQuery({
     queryKey: ["settings"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("platform_settings")
-        .select("*")
-        .eq("id", 1)
-        .single();
+      const { data, error } = await supabase.rpc("get_public_settings").single();
       if (error) throw error;
       return data;
     },
