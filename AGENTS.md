@@ -39,3 +39,4 @@ use the editor.
 - KYC documents use owner-scoped private storage paths and masked ID references; never expose private storage URLs as public media.
 - Support is one account-scoped conversation rendered with AI Elements; Gateway inference stays in an authenticated server streaming boundary.
 - The management dashboard is rendered only for accounts whose user_roles include super_admin, and every action goes through a super_admin-checked RPC; the role check in the page is display only.
+- Images shown on first load (home banner) are bundled from src/assets and imported directly, so they render on any host the code is deployed to, not only where Lovable asset URLs resolve.

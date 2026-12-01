@@ -259,23 +259,33 @@ textarea {
   gap: 26px;
 }
 .express-banner {
-  height: 235px;
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  min-height: 235px;
   overflow: hidden;
   border-radius: 8px;
   background: var(--brand-soft);
 }
-.express-banner img {
+.banner-art {
+  position: relative;
+  min-width: 0;
+}
+.banner-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  position: absolute;
-  inset: 0;
+  object-position: center 12%;
+  mask-image: linear-gradient(to right, transparent, #000 24%);
 }
 .banner-copy {
-  position: relative;
-  padding: 30px;
-  width: 52%;
+  min-width: 0;
+  padding: 30px 12px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
 }
 .banner-copy h2 {
   font-size: 29px;
@@ -974,7 +984,7 @@ textarea {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .banner-copy {
-    padding: 23px;
+    padding: 23px 10px 23px 23px;
   }
   .banner-copy h2 {
     font-size: 25px;
@@ -1003,7 +1013,7 @@ textarea {
     display: none;
   }
   .app-main {
-    padding: 23px 18px 112px;
+    padding: 23px 18px calc(132px + env(safe-area-inset-bottom));
   }
   .page-heading {
     margin-bottom: 20px;
@@ -1023,14 +1033,15 @@ textarea {
     gap: 0;
   }
   .express-banner {
-    height: 190px;
+    min-height: 190px;
+    grid-template-columns: minmax(0, 1fr) 40%;
   }
   .banner-copy {
-    padding: 21px;
-    width: 54%;
+    padding: 20px 6px 20px 20px;
   }
   .banner-copy h2 {
-    font-size: 23px;
+    font-size: 21px;
+    line-height: 1.2;
   }
   .banner-copy p {
     font-size: 11px;
@@ -1122,7 +1133,7 @@ textarea {
     border-top: 1px solid var(--border);
     z-index: 40;
     padding: 10px 5px max(10px, env(safe-area-inset-bottom));
-    height: 74px;
+    height: calc(64px + max(10px, env(safe-area-inset-bottom)));
   }
   .bottom-nav a {
     display: flex;
