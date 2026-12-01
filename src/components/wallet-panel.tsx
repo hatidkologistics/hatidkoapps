@@ -44,36 +44,56 @@ export function WalletPanel() {
         </div>
 
         <div className="wallet-actions mt-3">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setAction("deposit")}
-          >
-            <Plus size={15} className="mr-1" />
-            Cash In
-          </Button>
+          {user ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setAction("deposit")}
+              >
+                <Plus size={15} className="mr-1" />
+                Cash In
+              </Button>
 
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setAction("withdrawal")}
-          >
-            <ArrowUpRight size={15} className="mr-1" />
-            Cash Out
-          </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setAction("withdrawal")}
+              >
+                <ArrowUpRight size={15} className="mr-1" />
+                Cash Out
+              </Button>
 
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="col-span-2"
-            onClick={() => setTransferOpen(true)}
-          >
-            <Send size={15} className="mr-1" />
-            Transfer to Pitaka
-          </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="col-span-2"
+                onClick={() => setTransferOpen(true)}
+              >
+                <Send size={15} className="mr-1" />
+                Transfer to Pitaka
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button type="button" size="sm" variant="outline" asChild>
+                <Link to="/auth">
+                  <Plus size={15} className="mr-1" />
+                  Cash In
+                </Link>
+              </Button>
+
+              <Button type="button" size="sm" variant="outline" asChild>
+                <Link to="/auth">
+                  <ArrowUpRight size={15} className="mr-1" />
+                  Cash Out
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="mt-2">
@@ -85,6 +105,7 @@ export function WalletPanel() {
 
       {user && action && (
         <WalletAction
+          key={action}
           mode={action}
           open
           onOpenChange={(open) => {
