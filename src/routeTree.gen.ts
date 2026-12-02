@@ -15,7 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DeliveriesRouteImport } from './routes/deliveries'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as InvestigationRouteImport } from './routes/investigation'
+import { Route as LoadingScreenRouteImport } from './routes/loading-screen'
 import { Route as MartRouteImport } from './routes/mart'
+import { Route as PocketWalletRouteImport } from './routes/pocket-wallet'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecruitmentRouteImport } from './routes/recruitment'
@@ -54,9 +56,19 @@ const InvestigationRoute = InvestigationRouteImport.update({
   path: '/investigation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoadingScreenRoute = LoadingScreenRouteImport.update({
+  id: '/loading-screen',
+  path: '/loading-screen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MartRoute = MartRouteImport.update({
   id: '/mart',
   path: '/mart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PocketWalletRoute = PocketWalletRouteImport.update({
+  id: '/pocket-wallet',
+  path: '/pocket-wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -102,7 +114,9 @@ export interface FileRoutesByFullPath {
   '/deliveries': typeof DeliveriesRoute
   '/help': typeof HelpRoute
   '/investigation': typeof InvestigationRoute
+  '/loading-screen': typeof LoadingScreenRoute
   '/mart': typeof MartRoute
+  '/pocket-wallet': typeof PocketWalletRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/recruitment': typeof RecruitmentRoute
@@ -118,7 +132,9 @@ export interface FileRoutesByTo {
   '/deliveries': typeof DeliveriesRoute
   '/help': typeof HelpRoute
   '/investigation': typeof InvestigationRoute
+  '/loading-screen': typeof LoadingScreenRoute
   '/mart': typeof MartRoute
+  '/pocket-wallet': typeof PocketWalletRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/recruitment': typeof RecruitmentRoute
@@ -135,7 +151,9 @@ export interface FileRoutesById {
   '/deliveries': typeof DeliveriesRoute
   '/help': typeof HelpRoute
   '/investigation': typeof InvestigationRoute
+  '/loading-screen': typeof LoadingScreenRoute
   '/mart': typeof MartRoute
+  '/pocket-wallet': typeof PocketWalletRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/recruitment': typeof RecruitmentRoute
@@ -153,7 +171,9 @@ export interface FileRouteTypes {
     | '/deliveries'
     | '/help'
     | '/investigation'
+    | '/loading-screen'
     | '/mart'
+    | '/pocket-wallet'
     | '/privacy'
     | '/profile'
     | '/recruitment'
@@ -169,7 +189,9 @@ export interface FileRouteTypes {
     | '/deliveries'
     | '/help'
     | '/investigation'
+    | '/loading-screen'
     | '/mart'
+    | '/pocket-wallet'
     | '/privacy'
     | '/profile'
     | '/recruitment'
@@ -185,7 +207,9 @@ export interface FileRouteTypes {
     | '/deliveries'
     | '/help'
     | '/investigation'
+    | '/loading-screen'
     | '/mart'
+    | '/pocket-wallet'
     | '/privacy'
     | '/profile'
     | '/recruitment'
@@ -202,7 +226,9 @@ export interface RootRouteChildren {
   DeliveriesRoute: typeof DeliveriesRoute
   HelpRoute: typeof HelpRoute
   InvestigationRoute: typeof InvestigationRoute
+  LoadingScreenRoute: typeof LoadingScreenRoute
   MartRoute: typeof MartRoute
+  PocketWalletRoute: typeof PocketWalletRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   RecruitmentRoute: typeof RecruitmentRoute
@@ -256,11 +282,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InvestigationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/loading-screen': {
+      id: '/loading-screen'
+      path: '/loading-screen'
+      fullPath: '/loading-screen'
+      preLoaderRoute: typeof LoadingScreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mart': {
       id: '/mart'
       path: '/mart'
       fullPath: '/mart'
       preLoaderRoute: typeof MartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pocket-wallet': {
+      id: '/pocket-wallet'
+      path: '/pocket-wallet'
+      fullPath: '/pocket-wallet'
+      preLoaderRoute: typeof PocketWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -322,7 +362,9 @@ const rootRouteChildren: RootRouteChildren = {
   DeliveriesRoute: DeliveriesRoute,
   HelpRoute: HelpRoute,
   InvestigationRoute: InvestigationRoute,
+  LoadingScreenRoute: LoadingScreenRoute,
   MartRoute: MartRoute,
+  PocketWalletRoute: PocketWalletRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   RecruitmentRoute: RecruitmentRoute,

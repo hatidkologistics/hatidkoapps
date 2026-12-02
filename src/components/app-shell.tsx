@@ -79,6 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
+            <Link to="/pocket-wallet">Pocket Wallet preview</Link>
             <span className="hidden md:inline">Hatid Ko Platform Management</span>
           </div>
         </footer>

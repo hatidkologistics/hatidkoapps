@@ -1212,3 +1212,378 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Dark silver & gold screens (Pocket Wallet, loading, app icon) ── */
+.metal,
+.metal-dialog {
+  --metal-950: oklch(0.16 0.004 260);
+  --metal-900: oklch(0.21 0.005 260);
+  --metal-800: oklch(0.27 0.006 260);
+  --metal-700: oklch(0.35 0.007 260);
+  --metal-600: oklch(0.44 0.008 260);
+  --metal-line: oklch(0.62 0.008 260 / 0.32);
+  --metal-text: oklch(0.96 0.004 260);
+  --metal-dim: oklch(0.78 0.008 260);
+  --gold-300: oklch(0.91 0.11 94);
+  --gold-500: oklch(0.81 0.13 86);
+  --gold-700: oklch(0.63 0.11 76);
+  --gold-ink: oklch(0.2 0.03 80);
+  --gold-line: color-mix(in oklab, var(--gold-500) 45%, transparent);
+  --gradient-gold: linear-gradient(160deg, var(--gold-300), var(--gold-500) 45%, var(--gold-700));
+  --brushed:
+    repeating-linear-gradient(
+      90deg,
+      oklch(1 0 0 / 0.028) 0 1px,
+      transparent 1px 3px,
+      oklch(0 0 0 / 0.05) 3px 4px
+    ),
+    linear-gradient(
+      118deg,
+      var(--metal-950) 0%,
+      var(--metal-800) 24%,
+      var(--metal-600) 41%,
+      var(--metal-800) 56%,
+      var(--metal-900) 78%,
+      var(--metal-950) 100%
+    );
+  color: var(--metal-text);
+  color-scheme: dark;
+}
+.metal {
+  min-height: 100dvh;
+  background: var(--brushed);
+  background-color: var(--metal-900);
+  font-family: "DM Sans", system-ui, sans-serif;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+.metal-inner {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+.metal .gold-text,
+.metal-dialog .gold-text {
+  color: var(--gold-500);
+}
+.metal-company {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.metal-company p {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+  color: var(--gold-300);
+  line-height: 1.2;
+}
+.metal-card {
+  position: relative;
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--gold-line);
+  background:
+    linear-gradient(150deg, oklch(1 0 0 / 0.07), transparent 45%),
+    linear-gradient(180deg, var(--metal-800), var(--metal-950));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14),
+    0 18px 40px -18px oklch(0 0 0 / 0.75);
+}
+.metal-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--metal-dim);
+}
+.metal-balance {
+  margin-top: 0.375rem;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 9.5vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--gold-500);
+  font-variant-numeric: tabular-nums;
+}
+.metal-rule {
+  height: 1px;
+  margin: 1.125rem 0;
+  background: linear-gradient(90deg, transparent, var(--gold-line), transparent);
+}
+.metal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.125rem;
+}
+.gold-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-700);
+  background: var(--gradient-gold);
+  color: var(--gold-ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.45),
+    0 8px 18px -10px oklch(0 0 0 / 0.8);
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+.gold-button:hover {
+  filter: brightness(1.06);
+}
+.gold-button:active {
+  transform: scale(0.97);
+  filter: brightness(0.94);
+}
+.gold-button:focus-visible,
+.metal-nav a:focus-visible,
+.metal-field:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 2px;
+}
+.gold-button.ghost {
+  background: transparent;
+  color: var(--gold-300);
+  border-color: var(--gold-line);
+  box-shadow: none;
+}
+.metal-section-title {
+  margin-top: 1.75rem;
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--metal-text);
+}
+.metal-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--metal-line);
+  background: color-mix(in oklab, var(--metal-950) 72%, transparent);
+}
+.metal-row-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-line);
+  color: var(--gold-500);
+  background: color-mix(in oklab, var(--gold-500) 10%, transparent);
+}
+.metal-row strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--metal-text);
+}
+.metal-row small {
+  font-size: 0.75rem;
+  color: var(--metal-dim);
+}
+.metal-row .amount {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--gold-500);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.metal-note {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--metal-dim);
+}
+.metal-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--gold-line);
+  background: color-mix(in oklab, var(--metal-950) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+.metal-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0;
+  border-radius: 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--metal-dim);
+}
+.metal-nav a.active {
+  color: var(--gold-500);
+}
+.metal-dialog {
+  max-width: min(24rem, calc(100vw - 2rem));
+  border-radius: 1.25rem;
+  border: 1px solid var(--gold-line);
+  background: linear-gradient(180deg, var(--metal-800), var(--metal-950));
+}
+.metal-dialog h2 {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  color: var(--gold-300);
+}
+.metal-dialog p {
+  color: var(--metal-dim);
+}
+.metal-form {
+  display: grid;
+  gap: 0.875rem;
+}
+.metal-form label span {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--metal-dim);
+}
+.metal-field {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--metal-line);
+  background: var(--metal-950);
+  color: var(--metal-text);
+  font-size: 1rem;
+}
+.metal-error {
+  font-size: 0.8125rem;
+  color: oklch(0.78 0.14 25);
+}
+.metal-success {
+  display: grid;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0 0.25rem;
+  text-align: center;
+}
+.metal-success svg {
+  color: var(--gold-500);
+}
+.metal-success strong {
+  font-size: 1.0625rem;
+  color: var(--metal-text);
+}
+.loading-stage {
+  min-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+.loading-logo {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+}
+.loading-logo .name {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--gold-500);
+}
+.loading-logo .sub {
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-300);
+}
+.gold-spinner {
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  border: 4px solid color-mix(in oklab, var(--gold-500) 22%, transparent);
+  border-top-color: var(--gold-500);
+  border-right-color: var(--gold-300);
+  animation: gold-spin 0.9s linear infinite;
+}
+@keyframes gold-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loading-percent {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--gold-500);
+}
+.loading-app {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-500);
+}
+.icon-preview {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 2rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--metal-line);
+  text-align: center;
+}
+.app-icon {
+  width: 10.5rem;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border-radius: 2.25rem;
+  border: 1.5px solid var(--gold-line);
+  background:
+    linear-gradient(150deg, oklch(1 0 0 / 0.1), transparent 50%),
+    linear-gradient(180deg, var(--metal-700), var(--metal-950));
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.2),
+    0 22px 40px -18px oklch(0 0 0 / 0.85);
+}
+.app-icon span {
+  font-family: "Manrope", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-500);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-spinner {
+    animation-duration: 2.4s;
+  }
+  .gold-button {
+    transition: none;
+  }
+}

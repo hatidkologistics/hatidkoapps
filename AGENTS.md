@@ -40,3 +40,4 @@ use the editor.
 - Support is one account-scoped conversation rendered with AI Elements; Gateway inference stays in an authenticated server streaming boundary.
 - The management dashboard is rendered only for accounts whose user_roles include super_admin, and every action goes through a super_admin-checked RPC; the role check in the page is display only.
 - Images shown on first load (home banner) are bundled from src/assets and imported directly, so they render on any host the code is deployed to, not only where Lovable asset URLs resolve.
+- The dark silver and gold look is scoped to the `.metal` / `.metal-dialog` classes in src/styles.css; its tokens are not global, so the rest of the app keeps its own theme.
