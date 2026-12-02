@@ -1,1 +1,3 @@
-import { KycRoleOnboarding } from "@/components/kyc-role-onboarding";
+<section className="card mt-4">
+  <KycRoleOnboarding />
+</section>
