@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, FileUp, ShieldCheck } from "lucide-react";
+import { Camera, FileUp, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +8,11 @@ import { useAccount } from "./account-provider";
 
 type RoleChoice = "customer" | "rider" | "seller";
 
+const KYC_EXEMPT_EMAILS = ["monskiealala@gmail.com"];
+
 export function KycRoleOnboarding() {
   const { user, refresh } = useAccount();
-  const [role, setRole] = useState<RoleChoice>("customer");
+  const [role, setRole] = useState<RoleChoice>("seller");
   const [fullName, setFullName] = useState("");
   const [contactNumber, setContactNumber] = useState("");
   const [address, setAddress] = useState("");
@@ -27,6 +29,9 @@ export function KycRoleOnboarding() {
       </div>
     );
   }
+
+  const userEmail = (user.email ?? "").trim().toLowerCase();
+  const isKycExempt = KYC_EXEMPT_EMAILS.includes(userEmail);
 
   async function uploadToKyc(file: File, tag: string): Promise<string> {
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
@@ -45,32 +50,34 @@ export function KycRoleOnboarding() {
     e.preventDefault();
     if (submitting) return;
 
-    if (!fullName.trim() || !contactNumber.trim() || !address.trim()) {
+    if (!isKycExempt && (!fullName.trim() || !contactNumber.trim() || !address.trim())) {
       toast.error("Kumpletuhin ang Pangalan, Contact Number, at Address.");
       return;
     }
 
-    if (!selfieFile) {
+    if (!isKycExempt && !selfieFile) {
       toast.error("Kailangan ng Selfie photo para sa verification.");
       return;
     }
 
     setSubmitting(true);
     try {
-      const selfiePath = await uploadToKyc(selfieFile, "selfie");
+      const selfiePath = selfieFile
+        ? await uploadToKyc(selfieFile, "selfie")
+        : "exempt-selfie";
       const reqPath = reqFile ? await uploadToKyc(reqFile, "requirement") : null;
 
       const { error } = await supabase.from("kyc_applications").upsert(
         {
           user_id: user!.id,
           requested_role: role,
-          full_name: fullName.trim(),
-          contact_number: contactNumber.trim(),
-          address: address.trim(),
+          full_name: fullName.trim() || (isKycExempt ? "Monskie Alala" : ""),
+          contact_number: contactNumber.trim() || (isKycExempt ? "09000000000" : ""),
+          address: address.trim() || (isKycExempt ? "Metro Manila" : ""),
           vehicle_or_shop_info: extraInfo.trim() || null,
           selfie_url: selfiePath,
           requirement_doc_url: reqPath,
-          status: "pending",
+          status: isKycExempt ? "approved" : "pending",
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id,requested_role" },
@@ -82,7 +89,9 @@ export function KycRoleOnboarding() {
 
       await refresh();
       toast.success(
-        `Naisumite na ang application at selfie verification para sa ${role.toUpperCase()}.`,
+        isKycExempt
+          ? `Active at approved na ang ${role.toUpperCase()} access para sa iyong account.`
+          : `Naisumite na ang application at selfie verification para sa ${role.toUpperCase()}.`,
       );
     } catch (err) {
       toast.error(
@@ -94,11 +103,25 @@ export function KycRoleOnboarding() {
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="form-stack">
+    <form onSubmit={(e) => void handleSubmit(e)} className="form-stack space-y-3">
       <div className="flex items-center gap-2 font-semibold text-sm">
         <ShieldCheck size={17} />
         <span>Account Registration & Selfie KYC</span>
       </div>
+
+      {isKycExempt && (
+        <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900 space-y-1">
+          <div className="flex items-center gap-1.5 font-semibold">
+            <CheckCircle2 size={15} />
+            <span>KYC Exempt & Verified Account</span>
+          </div>
+          <p>
+            Pinahihintulutan ang <strong>{user.email}</strong> na mag-operate nang hindi na
+            dumaraan sa KYC bilang <strong>Customer</strong>, <strong>Rider</strong>, at{" "}
+            <strong>Seller</strong> sa market.
+          </p>
+        </div>
+      )}
 
       <div>
         <label className="form-label" htmlFor="kyc-role-select">
@@ -119,7 +142,7 @@ export function KycRoleOnboarding() {
 
       <div>
         <label className="form-label" htmlFor="kyc-fullname">
-          Buong Pangalan
+          Buong Pangalan {isKycExempt ? "(Optional)" : ""}
         </label>
         <Input
           id="kyc-fullname"
@@ -127,13 +150,13 @@ export function KycRoleOnboarding() {
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Buong pangalan ayon sa valid ID"
           disabled={submitting}
-          required
+          required={!isKycExempt}
         />
       </div>
 
       <div>
         <label className="form-label" htmlFor="kyc-contact">
-          Mobile / Contact Number
+          Mobile / Contact Number {isKycExempt ? "(Optional)" : ""}
         </label>
         <Input
           id="kyc-contact"
@@ -141,13 +164,13 @@ export function KycRoleOnboarding() {
           onChange={(e) => setContactNumber(e.target.value)}
           placeholder="09XX XXX XXXX"
           disabled={submitting}
-          required
+          required={!isKycExempt}
         />
       </div>
 
       <div>
         <label className="form-label" htmlFor="kyc-address">
-          Tirahan / Pickup Area
+          Tirahan / Pickup Area {isKycExempt ? "(Optional)" : ""}
         </label>
         <Input
           id="kyc-address"
@@ -155,7 +178,7 @@ export function KycRoleOnboarding() {
           onChange={(e) => setAddress(e.target.value)}
           placeholder="Brgy., City / Municipality"
           disabled={submitting}
-          required
+          required={!isKycExempt}
         />
       </div>
 
@@ -178,40 +201,48 @@ export function KycRoleOnboarding() {
         </div>
       )}
 
-      <div>
-        <label className="form-label flex items-center gap-1.5" htmlFor="kyc-selfie">
-          <Camera size={15} />
-          Selfie Verification (Required)
-        </label>
-        <input
-          id="kyc-selfie"
-          type="file"
-          accept="image/*"
-          capture="user"
-          onChange={(e) => setSelfieFile(e.target.files?.[0] ?? null)}
-          disabled={submitting}
-          required
-          className="block w-full text-xs"
-        />
-      </div>
+      {!isKycExempt && (
+        <>
+          <div>
+            <label className="form-label flex items-center gap-1.5" htmlFor="kyc-selfie">
+              <Camera size={15} />
+              Selfie Verification (Required)
+            </label>
+            <input
+              id="kyc-selfie"
+              type="file"
+              accept="image/*"
+              capture="user"
+              onChange={(e) => setSelfieFile(e.target.files?.[0] ?? null)}
+              disabled={submitting}
+              required
+              className="block w-full text-xs"
+            />
+          </div>
 
-      <div>
-        <label className="form-label flex items-center gap-1.5" htmlFor="kyc-req">
-          <FileUp size={15} />
-          Requirements / Valid ID / Permit (Optional sa start)
-        </label>
-        <input
-          id="kyc-req"
-          type="file"
-          accept="image/*,.pdf"
-          onChange={(e) => setReqFile(e.target.files?.[0] ?? null)}
-          disabled={submitting}
-          className="block w-full text-xs"
-        />
-      </div>
+          <div>
+            <label className="form-label flex items-center gap-1.5" htmlFor="kyc-req">
+              <FileUp size={15} />
+              Requirements / Valid ID / Permit (Optional sa start)
+            </label>
+            <input
+              id="kyc-req"
+              type="file"
+              accept="image/*,.pdf"
+              onChange={(e) => setReqFile(e.target.files?.[0] ?? null)}
+              disabled={submitting}
+              className="block w-full text-xs"
+            />
+          </div>
+        </>
+      )}
 
-      <Button type="submit" disabled={submitting}>
-        {submitting ? "Nagpapasa…" : `I-submit ang ${role.toUpperCase()} Application`}
+      <Button type="submit" disabled={submitting} className="w-full">
+        {submitting
+          ? "Nagpoproseso…"
+          : isKycExempt
+            ? `I-activate ang ${role.toUpperCase()} Role (No KYC Needed)`
+            : `I-submit ang ${role.toUpperCase()} Application`}
       </Button>
     </form>
   );
