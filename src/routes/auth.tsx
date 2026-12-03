@@ -1,210 +1,277 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { LogIn, UserPlus, LogOut } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { z } from "zod";
+import { Loader2, Mail } from "lucide-react";
+import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-provider";
-import { KycRoleOnboarding } from "@/components/kyc-role-onboarding";
-
+import { AppShell, PageHeading } from "@/components/app-shell";
+import { BrandEmblem } from "@/components/brand";
+import { pageMeta } from "@/lib/page-meta";
 export const Route = createFileRoute("/auth")({
-  component: AuthRoutePage,
+  head: () =>
+    pageMeta(
+      "Sign in",
+      "Sign in to your HATID KO APPS account to book, shop and access your wallet securely.",
+    ),
+  component: Auth,
 });
-
-function AuthRoutePage() {
-  const { user, refresh } = useAccount();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+function Auth() {
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleAuth(e: React.FormEvent) {
-    e.preventDefault();
-    if (submitting) return;
-
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password) {
-      toast.error("Ilagay ang email at password.");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [consent, setConsent] = useState(false);
+  const { user, refresh, signOut } = useAccount();
+  const navigate = useNavigate();
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    const parsed = z.email().safeParse(email.trim());
+    if (!parsed.success) {
+      setError("Enter a valid email address.");
       return;
     }
-
-    setSubmitting(true);
+    if (mode !== "reset" && password.length < 8) {
+      setError("Use at least 8 characters for your password.");
+      return;
+    }
+    if (mode === "signup" && (!consent || name.trim().length < 2)) {
+      setError("Enter your name and accept the terms.");
+      return;
+    }
+    setBusy(true);
     try {
-      if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
+      if (mode === "reset") {
+        const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/reset-password",
         });
-        if (error) throw new Error(error.message);
-        await refresh();
-        toast.success("Matagumpay na naka-sign in.");
+        if (failure) throw failure;
+        setMessage("Check your email for a password reset link.");
+      } else if (mode === "signup") {
+        const { error: failure } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin, data: { full_name: name.trim() } },
+        });
+        if (failure) throw failure;
+        setMessage("Check your email to confirm your account before signing in.");
       } else {
-        const { error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-        });
-        if (error) throw new Error(error.message);
+        const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
+        if (failure) throw failure;
         await refresh();
-        toast.success("Nagawan ng account. Puwede ka nang mag-fill up at mag-KYC.");
+        await navigate({ to: "/profile" });
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Hindi natuloy ang authentication.");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Unable to sign in. Please try again.");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   }
-
-  async function handleSignOut() {
-    setSubmitting(true);
+  async function social(provider: "google" | "lovable") {
+    setBusy(true);
+    setError("");
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw new Error(error.message);
-      await refresh();
-      toast.success("Naka-sign out na.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Hindi nakapag-sign out.");
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        setError(result.error.message);
+        return;
+      }
+      if (!result.redirected) {
+        await refresh();
+        await navigate({ to: "/profile" });
+      }
+    } catch {
+      setError("Unable to connect. Please try again.");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   }
-
-  function applyBotCredentials(botEmail: string) {
-    setMode("signin");
-    setEmail(botEmail);
-    setPassword("123456");
-  }
-
   return (
-    <main className="page-container space-y-4 p-4">
-      <section className="card space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-base font-bold">
-              {user ? "Naka-Sign In na Account" : mode === "signin" ? "Sign In" : "Create Account"}
-            </h1>
-            <p className="text-xs opacity-80">
-              {user
-                ? `Naka-login bilang ${user.email ?? "User"}`
-                : "Mag-sign in o gumawa ng account bago mag-fill up at mag-selfie KYC."}
-            </p>
-          </div>
-
-          {user ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => void handleSignOut()}
-              disabled={submitting}
-            >
-              <LogOut size={15} className="mr-1" />
-              Sign Out
+    <AppShell>
+      <div className="max-w-md mx-auto">
+        <div className="flex justify-center mb-5">
+          <BrandEmblem className="!w-20 !h-20" />
+        </div>
+        <PageHeading
+          title={user ? "You’re signed in" : "Your everyday kasama"}
+          subtitle={user ? (user.email ?? "Welcome back.") : "One account. More possibilities."}
+        />
+        {user ? (
+          <div className="form-stack">
+            <Button asChild>
+              <Link to="/profile">Go to my profile</Link>
             </Button>
-          ) : (
-            <div className="flex gap-2">
+            <Button variant="outline" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="segmented mb-6">
               <Button
-                type="button"
-                size="sm"
-                variant={mode === "signin" ? "default" : "outline"}
-                onClick={() => setMode("signin")}
-                disabled={submitting}
+                variant="ghost"
+                className={mode === "login" ? "selected" : ""}
+                onClick={() => {
+                  setMode("login");
+                  setError("");
+                  setMessage("");
+                }}
               >
-                <LogIn size={15} className="mr-1" />
-                Sign In
+                Sign in
               </Button>
               <Button
-                type="button"
-                size="sm"
-                variant={mode === "signup" ? "default" : "outline"}
-                onClick={() => setMode("signup")}
-                disabled={submitting}
+                variant="ghost"
+                className={mode === "signup" ? "selected" : ""}
+                onClick={() => {
+                  setMode("signup");
+                  setError("");
+                  setMessage("");
+                }}
               >
-                <UserPlus size={15} className="mr-1" />
-                Sign Up
+                Create account
               </Button>
             </div>
-          )}
-        </div>
-
-        {!user && (
-          <>
-            <form onSubmit={(e) => void handleAuth(e)} className="form-stack space-y-3">
-              <div>
-                <label className="form-label" htmlFor="auth-email">
-                  Email Address
+            <form className="form-stack" onSubmit={(event) => void submit(event)}>
+              {mode === "signup" && (
+                <label>
+                  <span className="form-label">Full name</span>
+                  <input
+                    className="form-control"
+                    autoComplete="name"
+                    maxLength={100}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
                 </label>
-                <Input
-                  id="auth-email"
+              )}
+              <label>
+                <span className="form-label">Email address</span>
+                <input
                   type="email"
+                  className="form-control"
+                  autoComplete="email"
+                  maxLength={255}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="halimbawa@gmail.com"
-                  disabled={submitting}
                   required
                 />
-              </div>
-
-              <div>
-                <label className="form-label" htmlFor="auth-password">
-                  Password
+              </label>
+              {mode !== "reset" && (
+                <label>
+                  <span className="form-label">Password</span>
+                  <input
+                    type="password"
+                    className="form-control"
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
                 </label>
-                <Input
-                  id="auth-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  disabled={submitting}
-                  required
-                />
-              </div>
-
-              <Button type="submit" disabled={submitting} className="w-full">
-                {submitting
-                  ? "Nagpoproseso…"
-                  : mode === "signin"
-                    ? "Sign In"
-                    : "Create Account"}
+              )}
+              {mode === "signup" && (
+                <label className="flex items-start gap-2 text-xs leading-5">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                  />
+                  <span>
+                    I accept the{" "}
+                    <Link to="/terms" className="text-primary underline">
+                      Terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/privacy" className="text-primary underline">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
+              )}
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              {message && (
+                <p role="status" className="notice">
+                  {message}
+                </p>
+              )}
+              <Button type="submit" size="lg" disabled={busy}>
+                {busy ? <Loader2 className="animate-spin" /> : <Mail />}
+                {mode === "signup"
+                  ? "Create my account"
+                  : mode === "reset"
+                    ? "Send reset link"
+                    : "Sign in"}
               </Button>
             </form>
-
-            <div className="pt-2 border-t space-y-2">
-              <p className="text-xs font-medium opacity-80">Quick Test Accounts (Password: 123456)</p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => applyBotCredentials("hatidcostumer1@gmail.com")}
-                >
-                  Customer Bot
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => applyBotCredentials("hatidrider1@gmail.com")}
-                >
-                  Rider Bot
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => applyBotCredentials("hatidseller1@gmail.com")}
-                >
-                  Seller Bot
-                </Button>
-              </div>
+            <Button
+              variant="link"
+              className="w-full my-2"
+              onClick={() => setMode(mode === "reset" ? "login" : "reset")}
+            >
+              {mode === "reset" ? "Back to sign in" : "Forgot your password?"}
+            </Button>
+            <div className="border-t border-border pt-5 form-stack">
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={busy}
+                onClick={() => void social("google")}
+              >
+                <GoogleLogo />
+                Continue with Google
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={busy}
+                onClick={() => void social("lovable")}
+              >
+                <LovableMark />
+                Continue with Lovable
+              </Button>
             </div>
           </>
         )}
-      </section>
-
-      <section className="card">
-        <KycRoleOnboarding />
-      </section>
-    </main>
+      </div>
+    </AppShell>
   );
-                }
+}
+function GoogleLogo() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}

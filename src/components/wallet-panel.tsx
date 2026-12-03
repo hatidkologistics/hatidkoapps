@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Wallet, Plus, ArrowUpRight, Eye, Send } from "lucide-react";
+import { Wallet, Plus, ArrowUpRight, Eye, EyeOff, Send, Gift } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/hatid-rules";
@@ -15,100 +15,75 @@ export function WalletPanel() {
 
   const creditBalance = Number(account?.wallet?.balance ?? 0);
   const rewardBalance = Number(account?.wallet?.reward_balance ?? 0);
-  const walletCode = account?.profile?.wallet_code ?? "HK-PENDING";
 
   return (
     <>
       <div className="wallet-panel">
-        <div className="wallet-head">
-          <div>
-            <small className="text-xs opacity-80">Hatid Pitaka · {walletCode}</small>
-            <div className="flex items-center gap-2 mt-0.5">
-              <Wallet size={17} />
-              <strong>{visible ? money(creditBalance) : "₱••••••"}</strong>
-            </div>
-            <small className="text-xs opacity-80">
-              Reward Wallet: {visible ? money(rewardBalance) : "₱••••"} (Non-transferable)
-            </small>
-          </div>
-
+        <div className="wallet-label">
+          <span className="flex items-center gap-2">
+            <Wallet size={17} />
+            My Pitaka
+          </span>
           <Button
             type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => setVisible((prev) => !prev)}
+            variant="wallet"
+            size="icon"
             aria-label="Toggle balance visibility"
+            onClick={() => setVisible((value) => !value)}
           >
-            <Eye size={15} />
+            {visible ? <Eye /> : <EyeOff />}
           </Button>
         </div>
-
-        <div className="wallet-actions mt-3 grid grid-cols-2 gap-2">
+        <div className="balance">{visible ? money(creditBalance) : "₱ ••••••"}</div>
+        <p className="wallet-id">
+          {user
+            ? (account?.profile.wallet_code ?? "Loading wallet…")
+            : "Sign in to access your wallet"}
+        </p>
+        {user && (
+          <p className="wallet-reward">
+            <Gift size={14} />
+            Reward Wallet: <strong>{visible ? money(rewardBalance) : "₱ ••••"}</strong>
+            <span>· hindi naita-transfer</span>
+          </p>
+        )}
+        <div className="wallet-actions">
           {user ? (
             <>
-              <Button
-                type="button"
-                size="sm"
-                className="bg-white text-slate-900 hover:bg-slate-100"
-                onClick={() => setAction("deposit")}
-              >
-                <Plus size={15} className="mr-1" />
+              <Button type="button" variant="gold" onClick={() => setAction("deposit")}>
+                <Plus />
                 Cash In
               </Button>
-
-              <Button
-                type="button"
-                size="sm"
-                className="bg-white text-slate-900 hover:bg-slate-100"
-                onClick={() => setAction("withdrawal")}
-              >
-                <ArrowUpRight size={15} className="mr-1" />
+              <Button type="button" variant="wallet" onClick={() => setAction("withdrawal")}>
+                <ArrowUpRight />
                 Cash Out
               </Button>
-
               <Button
                 type="button"
-                size="sm"
-                className="col-span-2 bg-white text-slate-900 hover:bg-slate-100"
+                variant="wallet"
+                className="col-span-2"
                 onClick={() => setTransferOpen(true)}
               >
-                <Send size={15} className="mr-1" />
+                <Send />
                 Transfer to Pitaka
               </Button>
             </>
           ) : (
             <>
-              <Button
-                type="button"
-                size="sm"
-                className="bg-white text-slate-900 hover:bg-slate-100"
-                asChild
-              >
+              <Button variant="gold" asChild>
                 <Link to="/auth">
-                  <Plus size={15} className="mr-1" />
+                  <Plus />
                   Cash In
                 </Link>
               </Button>
-
-              <Button
-                type="button"
-                size="sm"
-                className="bg-white text-slate-900 hover:bg-slate-100"
-                asChild
-              >
+              <Button variant="wallet" asChild>
                 <Link to="/auth">
-                  <ArrowUpRight size={15} className="mr-1" />
+                  <ArrowUpRight />
                   Cash Out
                 </Link>
               </Button>
             </>
           )}
-        </div>
-
-        <div className="mt-2">
-          <Link to="/profile" className="text-xs underline opacity-90">
-            View profile & wallet details
-          </Link>
         </div>
       </div>
 
@@ -122,13 +97,7 @@ export function WalletPanel() {
           }}
         />
       )}
-
-      {user && (
-        <WalletTransfer
-          open={transferOpen}
-          onOpenChange={(open) => setTransferOpen(open)}
-        />
-      )}
+      {user && <WalletTransfer open={transferOpen} onOpenChange={setTransferOpen} />}
     </>
   );
-                  }
+}

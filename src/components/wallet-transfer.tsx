@@ -28,6 +28,7 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
   const rawBalance = Number(account?.wallet?.balance ?? 0);
   const availableCredit = Number.isFinite(rawBalance) && rawBalance > 0 ? rawBalance : 0;
@@ -69,12 +70,14 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
         p_recipient_wallet_code: cleanCode,
         p_amount: num,
         p_note: cleanNote || "User wallet credit transfer",
+        p_request: requestId,
       });
 
       if (error) {
         throw new Error(error.message);
       }
 
+      setRequestId(crypto.randomUUID());
       setRecipientCode("");
       setAmount("");
       setNote("");
@@ -181,4 +184,4 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
       </DialogContent>
     </Dialog>
   );
-    }
+}

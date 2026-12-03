@@ -327,6 +327,22 @@ export type Database = {
           },
         ]
       }
+      kyc_exempt_emails: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       kyc_submissions: {
         Row: {
           admin_notes: string | null
@@ -597,6 +613,7 @@ export type Database = {
           full_name: string
           hold_until: string | null
           id: string
+          kyc_exempt: boolean
           kyc_status: string
           mobile_number: string
           privacy_consent_accepted: boolean
@@ -613,6 +630,7 @@ export type Database = {
           full_name?: string
           hold_until?: string | null
           id: string
+          kyc_exempt?: boolean
           kyc_status?: string
           mobile_number?: string
           privacy_consent_accepted?: boolean
@@ -628,6 +646,7 @@ export type Database = {
           full_name?: string
           hold_until?: string | null
           id?: string
+          kyc_exempt?: boolean
           kyc_status?: string
           mobile_number?: string
           privacy_consent_accepted?: boolean
@@ -871,6 +890,7 @@ export type Database = {
         Row: {
           balance: number
           id: string
+          reward_balance: number
           updated_at: string
           user_id: string | null
           vault_type: string
@@ -879,6 +899,7 @@ export type Database = {
         Insert: {
           balance?: number
           id?: string
+          reward_balance?: number
           updated_at?: string
           user_id?: string | null
           vault_type: string
@@ -886,6 +907,7 @@ export type Database = {
         Update: {
           balance?: number
           id?: string
+          reward_balance?: number
           updated_at?: string
           user_id?: string | null
           vault_type?: string
@@ -1014,6 +1036,15 @@ export type Database = {
           p_notes?: string
           p_reference_code: string
           p_target_user_id: string
+        }
+        Returns: string
+      }
+      transfer_user_pitaka: {
+        Args: {
+          p_amount: number
+          p_note: string
+          p_recipient_wallet_code: string
+          p_request: string
         }
         Returns: string
       }

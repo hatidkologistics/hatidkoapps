@@ -29,6 +29,13 @@
       "when": 1796136002311,
       "tag": "0003_security_tighten_roles_kyc_stops_settings_products",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796271531893,
+      "tag": "0004_kyc_exemption_reward_wallet_user_transfer",
+      "breakpoints": true
     }
   ]
 }

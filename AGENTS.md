@@ -41,3 +41,5 @@ use the editor.
 - The management dashboard is rendered only for accounts whose user_roles include super_admin, and every action goes through a super_admin-checked RPC; the role check in the page is display only.
 - Images shown on first load (home banner) are bundled from src/assets and imported directly, so they render on any host the code is deployed to, not only where Lovable asset URLs resolve.
 - The dark silver and gold look is scoped to the `.metal` / `.metal-dialog` classes in src/styles.css; its tokens are not global, so the rest of the app keeps its own theme.
+- Verification exemptions come from the protected kyc_exempt_emails list applied by a database trigger once the email is confirmed; the app only displays profiles.kyc_exempt and never decides exemption from an email in browser code, which anyone could edit.
+- User-to-user wallet credit moves only through the transfer_user_pitaka RPC with a per-submission request id; wallets.reward_balance is a separate balance that no transfer touches.
