@@ -36,6 +36,13 @@
       "when": 1796271531893,
       "tag": "0004_kyc_exemption_reward_wallet_user_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796352754177,
+      "tag": "0005_cash_in_qr_cash_out_gcash_wallet_adjust_mart_brackets",
+      "breakpoints": true
     }
   ]
 }

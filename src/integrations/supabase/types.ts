@@ -555,6 +555,9 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          admin_payment_name: string
+          admin_payment_note: string
+          admin_payment_qr: string | null
           auto_approve_kyc_enabled: boolean
           credit_loan_enabled: boolean
           holiday_label: string | null
@@ -572,6 +575,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_payment_name?: string
+          admin_payment_note?: string
+          admin_payment_qr?: string | null
           auto_approve_kyc_enabled?: boolean
           credit_loan_enabled?: boolean
           holiday_label?: string | null
@@ -588,6 +594,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_payment_name?: string
+          admin_payment_note?: string
+          admin_payment_qr?: string | null
           auto_approve_kyc_enabled?: boolean
           credit_loan_enabled?: boolean
           holiday_label?: string | null
@@ -776,13 +785,18 @@ export type Database = {
       }
       wallet_transactions: {
         Row: {
+          admin_message: string | null
+          admin_proof_url: string | null
           amount: number
           channel: string
           created_at: string
           id: string
           notes: string | null
+          payout_account_name: string | null
+          payout_account_number: string | null
           receipt_url: string | null
           reference_number: string
+          reviewed_at: string | null
           status: string
           trip_id: string | null
           type: string
@@ -792,13 +806,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_message?: string | null
+          admin_proof_url?: string | null
           amount: number
           channel?: string
           created_at?: string
           id?: string
           notes?: string | null
+          payout_account_name?: string | null
+          payout_account_number?: string | null
           receipt_url?: string | null
           reference_number: string
+          reviewed_at?: string | null
           status?: string
           trip_id?: string | null
           type: string
@@ -807,13 +826,18 @@ export type Database = {
           wallet_id: string
         }
         Update: {
+          admin_message?: string | null
+          admin_proof_url?: string | null
           amount?: number
           channel?: string
           created_at?: string
           id?: string
           notes?: string | null
+          payout_account_name?: string | null
+          payout_account_number?: string | null
           receipt_url?: string | null
           reference_number?: string
+          reviewed_at?: string | null
           status?: string
           trip_id?: string | null
           type?: string
@@ -838,6 +862,7 @@ export type Database = {
           admin_id: string
           amount: number
           created_at: string
+          direction: string
           id: string
           notes: string
           reference_code: string
@@ -851,6 +876,7 @@ export type Database = {
           admin_id: string
           amount: number
           created_at?: string
+          direction?: string
           id?: string
           notes?: string
           reference_code: string
@@ -863,6 +889,7 @@ export type Database = {
           admin_id?: string
           amount?: number
           created_at?: string
+          direction?: string
           id?: string
           notes?: string
           reference_code?: string
@@ -978,6 +1005,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_cash_in_details: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_name: string
+          instructions: string
+          qr_path: string
+        }[]
+      }
+      get_platform_liquidity: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_public_settings: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -994,9 +1033,40 @@ export type Database = {
         }[]
       }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
+      list_mart_products: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          created_at: string
+          id: string
+          image_url: string
+          price: number
+          seller_name: string
+          stock: number
+          title: string
+        }[]
+      }
       request_account_deletion: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      request_cash_in: {
+        Args: {
+          p_amount: number
+          p_proof_path: string
+          p_reference: string
+          p_request: string
+        }
+        Returns: string
+      }
+      request_cash_out: {
+        Args: {
+          p_account_name: string
+          p_amount: number
+          p_gcash_number: string
+          p_request: string
+        }
+        Returns: string
       }
       request_investigation: {
         Args: { p_evidence: string; p_explanation: string }
@@ -1011,6 +1081,23 @@ export type Database = {
           p_type: string
         }
         Returns: string
+      }
+      review_wallet_request: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_message: string
+          p_proof_path: string
+        }
+        Returns: undefined
+      }
+      set_cash_in_qr: {
+        Args: {
+          p_account_name: string
+          p_instructions: string
+          p_qr_path: string
+        }
+        Returns: undefined
       }
       set_super_admin_budget: {
         Args: { p_new_budget: number; p_notes?: string }
@@ -1029,6 +1116,16 @@ export type Database = {
       submit_rating: {
         Args: { p_booking: string; p_comment: string; p_stars: number }
         Returns: undefined
+      }
+      super_admin_adjust_wallet_by_code: {
+        Args: {
+          p_amount: number
+          p_direction: string
+          p_notes: string
+          p_request: string
+          p_wallet_code: string
+        }
+        Returns: number
       }
       transfer_budget_to_user: {
         Args: {
