@@ -398,6 +398,7 @@ export type Database = {
         Row: {
           category: string
           created_at: string
+          description: string
           id: string
           image_url: string
           price: number
@@ -409,6 +410,7 @@ export type Database = {
         Insert: {
           category: string
           created_at?: string
+          description?: string
           id?: string
           image_url?: string
           price: number
@@ -419,6 +421,7 @@ export type Database = {
         Update: {
           category?: string
           created_at?: string
+          description?: string
           id?: string
           image_url?: string
           price?: number
@@ -1038,8 +1041,9 @@ export type Database = {
         Returns: {
           category: string
           created_at: string
+          description: string
+          has_image: boolean
           id: string
-          image_url: string
           price: number
           seller_name: string
           stock: number

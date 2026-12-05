@@ -25,6 +25,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SellerRouteImport } from './routes/seller'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiSupportRouteImport } from './routes/api.support'
+import { Route as ApiProductImageIdRouteImport } from './routes/api.product-image.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -106,6 +107,11 @@ const ApiSupportRoute = ApiSupportRouteImport.update({
   path: '/api/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProductImageIdRoute = ApiProductImageIdRouteImport.update({
+  id: '/api/product-image/$id',
+  path: '/api/product-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/seller': typeof SellerRoute
   '/terms': typeof TermsRoute
   '/api/support': typeof ApiSupportRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/seller': typeof SellerRoute
   '/terms': typeof TermsRoute
   '/api/support': typeof ApiSupportRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/seller': typeof SellerRoute
   '/terms': typeof TermsRoute
   '/api/support': typeof ApiSupportRoute
+  '/api/product-image/$id': typeof ApiProductImageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/seller'
     | '/terms'
     | '/api/support'
+    | '/api/product-image/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/seller'
     | '/terms'
     | '/api/support'
+    | '/api/product-image/$id'
   id:
     | '__root__'
     | '/'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/seller'
     | '/terms'
     | '/api/support'
+    | '/api/product-image/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   SellerRoute: typeof SellerRoute
   TermsRoute: typeof TermsRoute
   ApiSupportRoute: typeof ApiSupportRoute
+  ApiProductImageIdRoute: typeof ApiProductImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/product-image/$id': {
+      id: '/api/product-image/$id'
+      path: '/api/product-image/$id'
+      fullPath: '/api/product-image/$id'
+      preLoaderRoute: typeof ApiProductImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   SellerRoute: SellerRoute,
   TermsRoute: TermsRoute,
   ApiSupportRoute: ApiSupportRoute,
+  ApiProductImageIdRoute: ApiProductImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

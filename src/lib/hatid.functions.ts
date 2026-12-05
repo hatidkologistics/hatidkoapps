@@ -161,3 +161,19 @@ export const reviewWalletRequest = createServerFn({ method: "POST" })
     if (result.error) throw new Error(result.error.message);
     return true;
   });
+
+// The cash-in QR sits in private storage; signed-in users get a short-lived link instead of direct storage access.
+export const getCashInQr = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("platform_settings")
+      .select("admin_payment_qr")
+      .eq("id", 1)
+      .maybeSingle();
+    const path = data?.admin_payment_qr;
+    if (!path || !path.startsWith("qr/")) return { url: null };
+    const signed = await supabaseAdmin.storage.from("wallet-proofs").createSignedUrl(path, 600);
+    return { url: signed.data?.signedUrl ?? null };
+  });

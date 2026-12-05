@@ -43,3 +43,6 @@ use the editor.
 - The dark silver and gold look is scoped to the `.metal` / `.metal-dialog` classes in src/styles.css; its tokens are not global, so the rest of the app keeps its own theme.
 - Verification exemptions come from the protected kyc_exempt_emails list applied by a database trigger once the email is confirmed; the app only displays profiles.kyc_exempt and never decides exemption from an email in browser code, which anyone could edit.
 - User-to-user wallet credit moves only through the transfer_user_pitaka RPC with a per-submission request id; wallets.reward_balance is a separate balance that no transfer touches.
+- Product photos live in the private mart-products bucket under the seller's own folder; mart_products.image_url holds that storage path and shoppers load photos through /api/product-image/$id, because public buckets are blocked in this workspace.
+- AI listing help (suggestProductListing) only drafts text for verified sellers; the seller reviews it and the save is a normal RLS-guarded insert, so AI output never writes to the database on its own.
+- Shared files in private buckets (cash-in QR) are handed out as short-lived links by an authenticated server function, never by a storage policy open to every signed-in user.

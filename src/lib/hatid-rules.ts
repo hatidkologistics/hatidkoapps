@@ -45,3 +45,37 @@ export function commissionSplit(fare: number, referred: boolean, holiday: boolea
     rider: roundMoney(fare - owner - insurance - events - referral),
   };
 }
+export const martBrackets = [
+  "Food & Drinks",
+  "Groceries & Essentials",
+  "Gadgets & Tech",
+  "Fashion & Personal",
+  "Home & Services",
+  "Others",
+] as const;
+export type MartBracket = (typeof martBrackets)[number];
+const legacyBrackets: Record<string, MartBracket> = {
+  Food: "Food & Drinks",
+  Groceries: "Groceries & Essentials",
+  Essentials: "Groceries & Essentials",
+  Gadgets: "Gadgets & Tech",
+};
+/** Every product lands in exactly one of the six Mart brackets; unknown names go to Others. */
+export function bracketOf(category: string): MartBracket {
+  const match = martBrackets.find((item) => item === category);
+  return match ?? legacyBrackets[category] ?? "Others";
+}
+export const listingDescriptionLimit = 1200;
+/** Cleans an AI listing suggestion: a real description is required, the category must be a Mart bracket. */
+export function normalizeListingSuggestion(raw: unknown) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const description = "description" in raw && typeof raw.description === "string" ? raw.description.trim() : "";
+  if (description.length < 10) return null;
+  const category = "category" in raw && typeof raw.category === "string" ? raw.category : "";
+  const reason = "reason" in raw && typeof raw.reason === "string" ? raw.reason.trim() : "";
+  return {
+    description: description.slice(0, listingDescriptionLimit),
+    category: bracketOf(category),
+    reason: reason.slice(0, 200),
+  };
+}
