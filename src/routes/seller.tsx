@@ -19,7 +19,7 @@ function Seller() {
       <AppShell>
         <PageHeading
           title="Your Hatid Mart store"
-          subtitle="Add a product, let AI draft the description, then list it."
+          subtitle="Local finds from your store."
         />
         <SellerProducts userId={user.id} />
       </AppShell>

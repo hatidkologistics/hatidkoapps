@@ -37,11 +37,14 @@ export const suggestProductListing = createServerFn({ method: "POST" })
     if (data.imagePath) {
       if (!data.imagePath.startsWith(`${context.userId}/`))
         return { ok: false, error: "That photo does not belong to your store." };
-      const signed = await context.supabase.storage
+      const image = await context.supabase.storage
         .from("mart-products")
-        .createSignedUrl(data.imagePath, 300);
-      if (signed.error) return { ok: false, error: "The photo could not be read. Upload it again." };
-      imageUrl = signed.data.signedUrl;
+        .download(data.imagePath);
+      if (image.error || image.data.size > 5 * 1024 * 1024)
+        return { ok: false, error: "The photo could not be read. Upload it again." };
+      if (!["image/jpeg", "image/png", "image/webp"].includes(image.data.type))
+        return { ok: false, error: "Use a JPG, PNG or WebP product photo." };
+      imageUrl = `data:${image.data.type};base64,${Buffer.from(await image.data.arrayBuffer()).toString("base64")}`;
     }
 
     const { streamResponse, GatewayError } = await import("@lovable.dev/ai-gateway");

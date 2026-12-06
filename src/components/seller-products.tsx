@@ -57,13 +57,18 @@ export function SellerProducts({ userId }: { userId: string }) {
     if (file.size > 5 * 1024 * 1024) return setError("The photo must be 5 MB or smaller.");
     setUploading(true);
     const path = `${userId}/${crypto.randomUUID()}.${extension}`;
-    const upload = await supabase.storage
-      .from("mart-products")
-      .upload(path, file, { contentType: file.type });
-    setUploading(false);
-    if (upload.error) return setError("The photo could not be uploaded. Try again.");
-    if (photo) void supabase.storage.from("mart-products").remove([photo.path]);
-    setPhoto({ path, preview: URL.createObjectURL(file) });
+    try {
+      const upload = await supabase.storage
+        .from("mart-products")
+        .upload(path, file, { contentType: file.type });
+      if (upload.error) return setError("The photo could not be uploaded. Try again.");
+      if (photo) void supabase.storage.from("mart-products").remove([photo.path]);
+      setPhoto({ path, preview: URL.createObjectURL(file) });
+    } catch {
+      setError("The photo could not be uploaded. Try again.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   const ai = useMutation({
@@ -142,6 +147,7 @@ export function SellerProducts({ userId }: { userId: string }) {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <form className="form-stack" onSubmit={submit}>
+        <fieldset className="form-stack min-w-0" disabled={save.isPending || ai.isPending || uploading}>
         <h2 className="text-lg font-extrabold">Add a product</h2>
         <label>
           <span className="form-label">Product name</span>
@@ -198,6 +204,7 @@ export function SellerProducts({ userId }: { userId: string }) {
         <label>
           <span className="form-label">Description</span>
           <textarea
+            aria-label="Description"
             className="form-control"
             rows={5}
             maxLength={listingDescriptionLimit}
@@ -209,6 +216,7 @@ export function SellerProducts({ userId }: { userId: string }) {
         <label>
           <span className="form-label">Category</span>
           <select
+            aria-label="Category"
             className="form-control"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -269,6 +277,7 @@ export function SellerProducts({ userId }: { userId: string }) {
         <Button type="submit" disabled={save.isPending || uploading}>
           {save.isPending ? "Saving…" : "List product"}
         </Button>
+        </fieldset>
       </form>
       <section aria-label="Your products" className="min-w-0">
         <h2 className="mb-3 text-lg font-extrabold">Your products</h2>
@@ -316,7 +325,10 @@ export function SellerProducts({ userId }: { userId: string }) {
                 size="icon"
                 aria-label={`Remove ${product.title}`}
                 disabled={remove.isPending}
-                onClick={() => remove.mutate({ id: product.id, image_url: product.image_url })}
+                onClick={() => {
+                  if (window.confirm(`Remove “${product.title}” from your store?`))
+                    remove.mutate({ id: product.id, image_url: product.image_url });
+                }}
               >
                 <Trash2 />
               </Button>

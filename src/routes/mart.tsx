@@ -104,13 +104,13 @@ function Mart() {
               <div className="product-grid">
                 {items.map((item) => (
                   <article key={item.id} className="product-card">
-                    <div className="product-image">
+                    <div className="product-image relative overflow-hidden">
                       {item.has_image ? (
                         <img
                           src={`/api/product-image/${item.id}`}
                           alt={item.title}
                           loading="lazy"
-                          className="size-full object-cover"
+                          className="absolute inset-0 size-full object-cover"
                         />
                       ) : (
                         <ShoppingBag size={40} className="text-muted-foreground" />

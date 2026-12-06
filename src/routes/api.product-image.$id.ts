@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Product photos live in a private bucket; this serves a short-lived link for listed products only.
+// Serve bytes for listed products only; private storage addresses never reach the browser.
 export const Route = createFileRoute("/api/product-image/$id")({
   server: {
     handlers: {
@@ -22,13 +22,17 @@ export const Route = createFileRoute("/api/product-image/$id")({
           .maybeSingle();
         if (!seller || seller.kyc_status === "frozen" || seller.kyc_status === "banned")
           return missing;
-        const signed = await supabaseAdmin.storage
+        const image = await supabaseAdmin.storage
           .from("mart-products")
-          .createSignedUrl(product.image_url, 3600);
-        if (signed.error) return missing;
-        return new Response(null, {
-          status: 302,
-          headers: { Location: signed.data.signedUrl, "Cache-Control": "public, max-age=1800" },
+          .download(product.image_url);
+        if (image.error || !["image/jpeg", "image/png", "image/webp"].includes(image.data.type))
+          return missing;
+        return new Response(image.data, {
+          headers: {
+            "Content-Type": image.data.type,
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          },
         });
       },
     },
