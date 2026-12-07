@@ -33,6 +33,8 @@ use the editor.
 
 ## Application architecture
 
+- Keep the shared how-to guide in AppShell as a separate, read-only modal; demo navigation never calls transaction functions and instructions distinguish working screens from unfinished flows.
+
 - Keep permissions exclusively in protected user_roles rows, not editable profiles or auth metadata, to prevent privilege escalation.
 - Financial writes and status transitions use authenticated PostgreSQL RPCs with row locks and idempotency; browser code never edits balances or settled ledgers.
 - Public pages provide the main navigation and signed-out views; private data requests execute only with a verified user and server-side/RPC authorization.

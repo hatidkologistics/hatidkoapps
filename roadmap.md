@@ -1,5 +1,7 @@
 # HATID KO APPS
 
+- [ ] Kumpletong How to Use modal: demo, KYC, booking, delivery, Mart at Monskie guide; pagsusuri at live-domain release
+
 - [ ] Blue-and-gold mobile-first Express, Mart and Pitaka experience
 - [ ] Cloud, profiles, secure role switching and private KYC
 - [ ] Atomic bookings, wallet ledger, checkout and financial rules

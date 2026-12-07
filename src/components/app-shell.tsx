@@ -8,6 +8,7 @@ import {
   CircleHelp,
   ChevronDown,
   UserRound,
+  BookOpen,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,10 +16,12 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { Brand } from "./brand";
 import { useAccount } from "./account-provider";
 import { SupportChat } from "./support-chat";
+import { HowToUse } from "./how-to-use";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   const [panel, setPanel] = useState<"notifications" | "help" | "role" | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const { user, account, activeRole, setActiveRole, signOut } = useAccount();
   const links = [
     { to: "/" as const, title: "Hatid Express", icon: Bike },
@@ -41,6 +44,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" aria-label="How to Use / Gabay" title="How to Use / Gabay" onClick={() => setGuideOpen(true)}>
+              <BookOpen size={19} />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -77,6 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="app-footer">
           <span>© 2026 HATID KO APPS · Made for the Philippines</span>
           <div>
+            <Button variant="link" className="h-auto p-0 text-xs" onClick={() => setGuideOpen(true)}><BookOpen size={14} />How to Use / Gabay</Button>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>
             <Link to="/pocket-wallet">Pocket Wallet preview</Link>
@@ -182,6 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </DialogContent>
       </Dialog>
+      <HowToUse open={guideOpen} onOpenChange={setGuideOpen} />
     </>
   );
 }
