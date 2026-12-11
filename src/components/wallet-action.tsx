@@ -99,6 +99,16 @@ export function WalletAction({
                 funds.
               </p>
             </div>
+            {type === "deposit" && (
+              <div className="notice">
+                <span className="form-label">Cash In QR code ({channel})</span>
+                <img
+                  src="/cashin-qr.png"
+                  alt={`Cash In QR code for ${channel}`}
+                  className="mx-auto mt-2 size-48 object-contain"
+                />
+              </div>
+            )}
             <label>
               <span className="form-label">
                 {type === "deposit"
