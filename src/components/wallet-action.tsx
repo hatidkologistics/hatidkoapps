@@ -38,9 +38,9 @@ export function WalletAction({
           Scan QR PH to Cash In
         </p>
         <img
-          src="/qrph-cashin.png"
+          src="/IMG_20261212_001056.jpg"
           alt="QR PH Cash In Code"
-          className="h-60 w-60 rounded-lg object-contain"
+          className="h-64 w-64 rounded-lg object-contain"
         />
         <p className="text-xs text-gray-600">
           I-scan ang QR PH code gamit ang GCash, Maya, o kahit anong banking app.
