@@ -20,14 +20,45 @@ const baseRates: Record<Vehicle, number> = {
   "Private Car": 150,
   "Van/Truck": 350,
 };
+const perKmRates: Record<Vehicle, number> = {
+  Bicycle: 8,
+  "E-Bike": 10,
+  Motorcycle: 12,
+  "Private Car": 22,
+  "Van/Truck": 35,
+};
+const extraStopRates: Record<Vehicle, number> = {
+  Bicycle: 15,
+  "E-Bike": 15,
+  Motorcycle: 20,
+  "Private Car": 40,
+  "Van/Truck": 60,
+};
 export const money = (value: number) =>
   new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
 export const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
-export function quoteDelivery(vehicle: Vehicle, stops: number, holiday = false) {
-  const base = roundMoney(baseRates[vehicle] * stops);
+
+export function quoteDelivery(
+  vehicle: Vehicle,
+  stops: number,
+  holiday = false,
+  distanceKm = 0,
+) {
+  const safeStops = Math.max(1, stops || 1);
+  const safeKm = Math.max(0, Number.isFinite(distanceKm) ? distanceKm : 0);
+  const billableKm = Math.max(0, safeKm - 3);
+  const distanceCharge = roundMoney(billableKm * perKmRates[vehicle]);
+  const stopCharge = roundMoney((safeStops - 1) * extraStopRates[vehicle]);
+  const base = roundMoney(baseRates[vehicle] + distanceCharge + stopCharge);
   const bonus = holiday ? roundMoney(base * 0.03) : 0;
-  return { base, bonus, total: roundMoney(base + bonus) };
+  return {
+    base,
+    bonus,
+    distanceKm: roundMoney(safeKm),
+    total: roundMoney(base + bonus),
+  };
 }
+
 export function loanQuote(principal: number) {
   const interest = roundMoney(principal * 0.1);
   return { interest, total: roundMoney(principal + interest) };
@@ -78,4 +109,5 @@ export function normalizeListingSuggestion(raw: unknown) {
     category: bracketOf(category),
     reason: reason.slice(0, 200),
   };
-}
+  }
+  
