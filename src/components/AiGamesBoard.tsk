@@ -2,25 +2,27 @@ import React, { useState } from "react";
 
 type ColorOption = "NAVY" | "GOLD" | "CRIMSON";
 
+export interface PlayRoundResult {
+  newBalance: number;
+  won: boolean;
+  payout: number;
+  colorResults?: ColorOption[];
+  scatterGrid?: string[];
+  scatterTriggered?: boolean;
+}
+
 interface AiGamesBoardProps {
   creditBalance: number;
   appLogoUrl?: string;
-  onPlayRound: (params: {
+  onPlayRound?: (params: {
     game: "color" | "scatter";
     stake: number;
     selectedColor?: ColorOption;
-  }) => Promise<{
-    newBalance: number;
-    won: boolean;
-    payout: number;
-    colorResults?: ColorOption[];
-    scatterGrid?: string[];
-    scatterTriggered?: boolean;
-  }>;
+  }) => Promise<PlayRoundResult>;
 }
 
 const THREE_COLORS: ColorOption[] = ["NAVY", "GOLD", "CRIMSON"];
-const LETTER_TILES = ["H", "A", "T", "I", "D", "K", "O"];
+const LETTER_TILES = ["E", "B", "Y", "A", "H", "E", "T", "A", "P"];
 
 export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
   creditBalance,
@@ -35,15 +37,15 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
     "CRIMSON",
   ]);
   const [scatterGrid, setScatterGrid] = useState<string[]>([
+    "E",
+    "B",
+    "Y",
+    "A",
     "H",
-    "A",
+    "E",
     "T",
-    "I",
-    "D",
-    "K",
-    "O",
     "A",
-    "T",
+    "P",
   ]);
   const [scatterWinActive, setScatterWinActive] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>(
@@ -51,11 +53,42 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
   );
   const [busy, setBusy] = useState(false);
 
+  const fallbackRound = async (params: {
+    game: "color" | "scatter";
+    stake: number;
+    selectedColor?: ColorOption;
+  }): Promise<PlayRoundResult> => {
+    const nextBalance = Math.max(0, creditBalance - params.stake);
+    if (params.game === "color") {
+      const rolled: ColorOption[] = [0, 1, 2].map(
+        () => THREE_COLORS[Math.floor(Math.random() * THREE_COLORS.length)]
+      );
+      return {
+        newBalance: nextBalance,
+        won: false,
+        payout: 0,
+        colorResults: rolled,
+      };
+    }
+
+    const nextGrid = LETTER_TILES.map(
+      () => LETTER_TILES[Math.floor(Math.random() * LETTER_TILES.length)]
+    );
+    return {
+      newBalance: nextBalance,
+      won: false,
+      payout: 0,
+      scatterGrid: nextGrid,
+      scatterTriggered: false,
+    };
+  };
+
   const runColorGame = async () => {
     if (busy || stake <= 0 || stake > creditBalance) return;
     setBusy(true);
     try {
-      const res = await onPlayRound({
+      const handler = onPlayRound ?? fallbackRound;
+      const res = await handler({
         game: "color",
         stake,
         selectedColor,
@@ -77,7 +110,8 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
     if (busy || stake <= 0 || stake > creditBalance) return;
     setBusy(true);
     try {
-      const res = await onPlayRound({
+      const handler = onPlayRound ?? fallbackRound;
+      const res = await handler({
         game: "scatter",
         stake,
       });
@@ -88,7 +122,7 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
       setScatterWinActive(triggered);
       setStatusMessage(
         triggered
-          ? `Scatter logo triggered! Credited ₱${res.payout.toFixed(2)}.`
+          ? `E-byahe Tap scatter logo triggered! Credited ₱${res.payout.toFixed(2)}.`
           : "Spin completed."
       );
     } finally {
@@ -107,12 +141,15 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 pb-3">
         <div>
           <h2 className="text-lg font-extrabold text-[#D4AF37]">
-            HATID KO AI Games
+            E-byahe Tap AI Games
           </h2>
           <p className="text-xs text-slate-300">
             Credit Wallet Balance:{" "}
             <strong className="text-[#D4AF37]">
-              ₱{creditBalance.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
+              ₱
+              {creditBalance.toLocaleString("en-PH", {
+                minimumFractionDigits: 2,
+              })}
             </strong>
           </p>
         </div>
@@ -130,8 +167,8 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
       </div>
 
       {/* 3-COLOR GAME */}
-      <div className="rounded-xl border border-[#D4AF37]/30 bg-[#121D38] p-4 space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="space-y-3 rounded-xl border border-[#D4AF37]/30 bg-[#121D38] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-[#D4AF37]">
             AI Color Game (3 Colors)
           </h3>
@@ -144,7 +181,7 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
                 className={`rounded-md border px-2.5 py-1 text-xs font-bold ${
                   selectedColor === c
                     ? "ring-2 ring-[#D4AF37] " + colorBadgeClass(c)
-                    : "bg-[#0B132B] text-slate-300 border-slate-700"
+                    : "border-slate-700 bg-[#0B132B] text-slate-300"
                 }`}
               >
                 {c}
@@ -177,7 +214,7 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
       </div>
 
       {/* SCATTER LETTER + APP LOGO GAME */}
-      <div className="rounded-xl border border-[#D4AF37]/30 bg-[#121D38] p-4 space-y-3">
+      <div className="space-y-3 rounded-xl border border-[#D4AF37]/30 bg-[#121D38] p-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#D4AF37]">
             AI Scatter Game (Letters & App Logo)
@@ -205,16 +242,16 @@ export const AiGamesBoard: React.FC<AiGamesBoardProps> = ({
                   appLogoUrl ? (
                     <img
                       src={appLogoUrl}
-                      alt="HATID KO Scatter Logo"
+                      alt="E-byahe Tap Scatter Logo"
                       className="h-9 w-9 object-contain"
                     />
                   ) : (
                     <span className="text-xs font-extrabold text-[#D4AF37]">
-                      HK LOGO
+                      E-BYAHE LOGO
                     </span>
                   )
                 ) : (
-                  <span>{LETTER_TILES.includes(cell) ? cell : "H"}</span>
+                  <span>{LETTER_TILES.includes(cell) ? cell : "E"}</span>
                 )}
               </div>
             );
