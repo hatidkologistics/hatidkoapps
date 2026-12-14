@@ -28,10 +28,15 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
 
   return (
     <div className="space-y-6 text-[#0B132B]">
-      <div className="flex items-center justify-between print:hidden">
-        <h3 className="text-base font-bold text-[#D4AF37]">
-          HATID KO Freelancer ID (Front & Back)
-        </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <div>
+          <h3 className="text-base font-bold text-[#D4AF37]">
+            E-byahe Tap Freelancer ID (Front & Back)
+          </h3>
+          <p className="text-xs text-slate-400">
+            Your Everyday Biyahe Companion • POSITION : Freelancer
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => window.print()}
@@ -45,21 +50,21 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
         {/* FRONT ID */}
         <div className="rounded-2xl border-2 border-[#D4AF37] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {data.logoUrl ? (
                 <img
                   src={data.logoUrl}
-                  alt="HATID KO Logo"
+                  alt="E-byahe Tap Logo"
                   className="h-9 w-9 rounded-full object-contain"
                 />
               ) : (
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B132B] text-xs font-extrabold text-[#D4AF37]">
-                  HK
+                  ET
                 </div>
               )}
               <div>
                 <p className="text-xs font-extrabold tracking-wide text-[#0B132B]">
-                  HATID KO LOGISTICS CORP.
+                  E-BYAHE TAP
                 </p>
                 <p className="text-[11px] font-bold text-[#D4AF37]">
                   POSITION : Freelancer
@@ -106,7 +111,7 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
           </div>
 
           {optionalIds.length > 0 && (
-            <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-lg bg-slate-50 p-2.5 text-[11px] border border-slate-200">
+            <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px]">
               {optionalIds.map((item) => (
                 <p key={item.label}>
                   <strong>{item.label}:</strong> {item.value}
@@ -140,19 +145,23 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
         >
           <div className="flex items-center justify-between border-b border-[#D4AF37]/40 pb-2">
             <div className="flex items-center gap-2">
-              {data.logoUrl && (
+              {data.logoUrl ? (
                 <img
                   src={data.logoUrl}
-                  alt="HATID KO APPS Logo"
+                  alt="E-byahe Tap Logo"
                   className="h-8 w-8 rounded-full bg-white/95 p-0.5 object-contain"
                 />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D4AF37] text-xs font-extrabold text-[#0B132B]">
+                  ET
+                </div>
               )}
               <div>
                 <p className="text-xs font-extrabold tracking-wider text-[#D4AF37]">
-                  HATID KO APPS
+                  E-BYAHE TAP
                 </p>
                 <p className="text-[10px] text-slate-200">
-                  Official Freelancer Identification
+                  Your Everyday Biyahe Companion
                 </p>
               </div>
             </div>
@@ -163,11 +172,12 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
 
           <div className="my-auto py-4 text-center">
             <p className="text-sm font-extrabold tracking-widest text-[#D4AF37]">
-              HATID KO APPS
+              E-BYAHE TAP
             </p>
             <p className="mt-1 text-[11px] text-slate-100">
-              If found, please return to HATID KO LOGISTICS CORP. or contact the
-              emergency number listed on the front of this card.
+              Official Freelancer Identification Card. If found, please return to
+              E-byahe Tap support or contact the emergency number listed on the
+              front of this card.
             </p>
           </div>
 
@@ -179,4 +189,4 @@ export const FreelancerIdCard: React.FC<{ data: FreelancerIdData }> = ({
     </div>
   );
 };
-          
+              
