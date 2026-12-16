@@ -1,3 +1,4 @@
+import { AgentStudioPanel } from "./AgentStudioPanel";
 import React, { useState } from "react";
 import { AiGamesBoard } from "./AiGamesBoard";
 import { EbyaheFourColumnBoard } from "./EbyaheFourColumnBoard";
@@ -126,8 +127,8 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
           logoUrl={logoUrl}
         />
       )}
-      {activeTab === "admin" && <SuperAdminWalletPanel />}
+      {activeTab === "admin" && <SuperAdminWalletPanel />}<AgentStudioPanel />
+      
     </div>
   );
 };
-    
