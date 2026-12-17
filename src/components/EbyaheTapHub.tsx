@@ -157,7 +157,6 @@ export default function EbyaheTapHub({
 
     setSpinningReels([true, true, true]);
 
-    // Determine outcome cleanly
     const scatterRoll = Math.random();
     const finalResults: SymbolItem[] = [
       pickRandomSymbol(scatterRoll < 0.28),
@@ -165,20 +164,17 @@ export default function EbyaheTapHub({
       pickRandomSymbol(scatterRoll < 0.14),
     ];
 
-    // Shuffle randomly when not forcing scatter
     if (scatterRoll >= 0.28) {
       finalResults[0] = pickRandomSymbol(false);
       finalResults[1] = pickRandomSymbol(false);
       finalResults[2] = pickRandomSymbol(false);
     }
 
-    // Stop Reel 1
     const t1 = window.setTimeout(() => {
       setReels((prev) => [finalResults[0], prev[1], prev[2]]);
       setSpinningReels([false, true, true]);
     }, 450);
 
-    // Stop Reel 2 + check for 2 scatters anticipation
     const t2 = window.setTimeout(() => {
       setReels((prev) => [prev[0], finalResults[1], prev[2]]);
       setSpinningReels([false, false, true]);
@@ -193,7 +189,6 @@ export default function EbyaheTapHub({
       }
     }, 900);
 
-    // Stop Reel 3 (extra anticipation delay if 2 scatters appeared)
     const twoScatters =
       Boolean(finalResults[0]?.isScatter) &&
       Boolean(finalResults[1]?.isScatter);
@@ -225,7 +220,8 @@ export default function EbyaheTapHub({
         totalWin = Math.round(betAmount * 1.5);
         setStatusText(`2 Scatter Bonus! Panalo ka ng +${totalWin} PTS!`);
       } else if (allSame) {
-        totalWin = finalResults[0].payout * Math.max(1, Math.round(betAmount / 10));
+        totalWin =
+          finalResults[0].payout * Math.max(1, Math.round(betAmount / 10));
         setStatusText(
           `TRIPLE ${finalResults[0].label}! Panalo ng +${totalWin} PTS!`
         );
@@ -244,8 +240,7 @@ export default function EbyaheTapHub({
 
     timersRef.current.push(t1, t2, t3);
   };
-    
-  const handleRefill = () => {
+      const handleRefill = () => {
     if (isAnySpinning) return;
     setBalance((prev) => prev + 500);
     setStatusText("Nadagdagan ng +500 PTS ang balance mo!");
@@ -267,7 +262,8 @@ export default function EbyaheTapHub({
               Tap & Spin Balance
             </p>
             <p className="mt-1 text-2xl font-black text-amber-300">
-              {displayedBalance.toLocaleString()} <span className="text-xs font-bold">PTS</span>
+              {displayedBalance.toLocaleString()}{" "}
+              <span className="text-xs font-bold">PTS</span>
             </p>
           </div>
 
@@ -459,69 +455,7 @@ export default function EbyaheTapHub({
                 )}
 
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${
-                    sym.accent
-                  } text-4xl transition-transform duration-300 sm:h-20 sm:w-20 sm:text-5xl ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${ sym.accent } text-4xl transition-transform duration-300 sm:h-20 sm:w-20 sm:text-5xl${
                     isSpinning
-                      ? "animate-bounce scale-105 blur-[0.4px]"
-                      : highlightScatter
-                      ? "scale-110"
-                      : "scale-100"
-                  }`}
-                >
-                  {isSpinning ? "✨" : sym.glyph}
-                </div>
-
-                <p className="mt-2.5 text-[11px] font-extrabold tracking-wide text-slate-200 sm:text-xs">
-                  {isSpinning ? "SPINNING..." : sym.label}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Status Bar */}
-        <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/75 px-3.5 py-2.5 text-center text-xs font-semibold text-amber-100">
-          {statusText}
-        </div>
-      </div>
-
-      {/* Bet Selector & Big Smooth Spin Button */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-slate-900/85 p-3 sm:col-span-6">
-          <span className="text-xs font-bold text-slate-400">BET / SPIN</span>
-          <div className="flex items-center gap-1.5">
-            {[10, 25, 50, 100].map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                disabled={isAnySpinning}
-                onClick={() => setBetAmount(amt)}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all duration-150 active:scale-95 ${
-                  betAmount === amt
-                    ? "bg-amber-400 text-slate-950 shadow-sm"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                } disabled:opacity-40`}
-              >
-                {amt}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSpin}
-          disabled={isAnySpinning}
-          className="flex h-14 items-center justify-center rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 px-6 text-base font-black tracking-wider text-slate-950 shadow-lg shadow-amber-500/25 transition-all duration-200 hover:brightness-105 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-6"
-        >
-          {isAnySpinning
-            ? "SMOOTH SPINNING..."
-            : freeSpins > 0
-            ? `FREE SPIN (${freeSpins})`
-            : `SPIN NOW (${betAmount} PTS)`}
-        </button>
-      </div>
-    </div>
-  );
-                                   }
+                      ? "animate-bounce scale-105 blur-[0.4
+                    
