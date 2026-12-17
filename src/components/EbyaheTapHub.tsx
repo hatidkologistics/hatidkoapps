@@ -213,9 +213,7 @@ export default function EbyaheTapHub({
       if (scatterCount >= 3) {
         totalWin = betAmount * 6;
         setFreeSpins((prev) => prev + 5);
-        setStatusText(
-          `SCATTER TRIGGER! +${totalWin} PTS at +5 FREE SPINS!`
-        );
+        setStatusText(`SCATTER TRIGGER! +${totalWin} PTS at +5 FREE SPINS!`);
       } else if (scatterCount === 2) {
         totalWin = Math.round(betAmount * 1.5);
         setStatusText(`2 Scatter Bonus! Panalo ka ng +${totalWin} PTS!`);
@@ -240,7 +238,7 @@ export default function EbyaheTapHub({
 
     timersRef.current.push(t1, t2, t3);
   };
-      const handleRefill = () => {
+        const handleRefill = () => {
     if (isAnySpinning) return;
     setBalance((prev) => prev + 500);
     setStatusText("Nadagdagan ng +500 PTS ang balance mo!");
@@ -381,81 +379,5 @@ export default function EbyaheTapHub({
         </div>
       </div>
     );
-  }
-
-  return (
-    <div className="space-y-4">
-      {/* Top Wallet & Scatter Counter */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/25 bg-slate-900/85 px-4 py-3 shadow-xl backdrop-blur-md">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-            Balance
-          </p>
-          <p className="text-xl font-black text-amber-300">
-            {displayedBalance.toLocaleString()}{" "}
-            <span className="text-xs font-bold text-amber-200/80">PTS</span>
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {freeSpins > 0 && (
-            <span className="animate-pulse rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-emerald-300">
-              {freeSpins} FREE SPINS
-            </span>
-          )}
-          {lastWin > 0 && (
-            <span className="rounded-full border border-amber-300/40 bg-amber-400/20 px-3 py-1 text-xs font-extrabold text-amber-200">
-              WIN +{lastWin}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={handleRefill}
-            disabled={isAnySpinning}
-            className="rounded-xl border border-white/15 bg-slate-800/90 px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-slate-700 disabled:opacity-40 active:scale-95"
-          >
-            +500 Refill
-          </button>
-        </div>
-      </div>
-
-      {/* Smooth Scatter Reel Stage */}
-      <div className="relative overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-b from-slate-900 via-slate-950 to-indigo-950/70 p-4 shadow-2xl sm:p-6">
-        <div className="pointer-events-none absolute inset-x-10 top-0 h-20 bg-amber-400/10 blur-2xl" />
-
-        <div className="mb-3 flex items-center justify-between text-xs">
-          <span className="font-bold tracking-wide text-amber-300">
-            🦅 SCATTER EAGLE BONUS: 3 SCATTERS = 6x + 5 FREE SPINS
-          </span>
-          <span className="text-slate-400">60fps Smooth Reel</span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-          {Array.from({ length: REEL_COUNT }).map((_, idx) => {
-            const sym = reels[idx] ?? SYMBOLS[1];
-            const isSpinning = spinningReels[idx];
-            const isAnticipating = anticipationReel === idx && isSpinning;
-            const highlightScatter = !isSpinning && Boolean(sym.isScatter);
-
-            return (
-              <div
-                key={idx}
-                className={`relative flex h-36 flex-col items-center justify-center rounded-2xl border p-3 text-center transition-all duration-300 sm:h-44 ${
-                  isAnticipating
-                    ? "border-amber-300 bg-gradient-to-b from-amber-500/25 via-purple-900/50 to-slate-950 shadow-[0_0_28px_rgba(251,191,36,0.45)] ring-2 ring-amber-300/60"
-                    : highlightScatter
-                    ? "border-amber-300 bg-gradient-to-b from-amber-400/25 to-slate-900 shadow-[0_0_24px_rgba(251,191,36,0.35)]"
-                    : "border-white/10 bg-slate-900/90 shadow-inner"
-                }`}
-              >
-                {isAnticipating && (
-                  <span className="absolute top-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                    Scatter!
-                  </span>
-                )}
-
-                <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${ sym.accent } text-4xl transition-transform duration-300 sm:h-20 sm:w-20 sm:text-5xl${
-                    isSpinning
-                      ? "animate-bounce scale-105 blur-[0.4
-                    
+               }
+  
