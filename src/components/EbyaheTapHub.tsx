@@ -20,6 +20,8 @@ interface EbyaheTapHubProps {
   idData?: FreelancerIdData;
   payslip?: PayslipRecord;
   statementEntries?: BankStatementEntry[];
+  mode?: "hub" | "game";
+  onSwitchMode?: (mode: "hub" | "game") => void;
 }
 
 const DEFAULT_ID_DATA: FreelancerIdData = {
@@ -65,8 +67,24 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
   idData = DEFAULT_ID_DATA,
   payslip = DEFAULT_PAYSLIP,
   statementEntries = DEFAULT_STATEMENT,
+  mode,
+  onSwitchMode,
 }) => {
-  const [activeTab, setActiveTab] = useState<HubTab>("workspace");
+  const [activeTab, setActiveTab] = useState<HubTab>(
+    mode === "game" ? "games" : "workspace"
+  );
+
+  React.useEffect(() => {
+    if (!mode) return;
+    setActiveTab(mode === "game" ? "games" : "workspace");
+  }, [mode]);
+
+  const handleTabChange = (tab: HubTab) => {
+    setActiveTab(tab);
+    if (onSwitchMode) {
+      onSwitchMode(tab === "games" ? "game" : "hub");
+    }
+  };
 
   const tabs: { id: HubTab; label: string }[] = [
     { id: "workspace", label: "4-Page Board" },
@@ -94,7 +112,7 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => handleTabChange(tab.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 activeTab === tab.id
                   ? "bg-[#D4AF37] text-[#0B132B]"
@@ -142,4 +160,3 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
 };
 
 export default EbyaheTapHub;
-     
