@@ -1,7 +1,12 @@
 import React, { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import EbyaheTapHub from "../components/EbyaheTapHub";
 
-export default function IndexRoute() {
+export const Route = createFileRoute("/")({
+  component: IndexRoute,
+});
+
+function IndexRoute() {
   const [activeTab, setActiveTab] = useState<"hub" | "game">("hub");
 
   return (
@@ -30,7 +35,7 @@ export default function IndexRoute() {
             </div>
           </div>
 
-          <nav className="flex items-center gap-2 rounded-xl bg-slate-900/90 p-1 border border-white/10">
+          <nav className="flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/90 p-1">
             <button
               type="button"
               onClick={() => setActiveTab("hub")}
