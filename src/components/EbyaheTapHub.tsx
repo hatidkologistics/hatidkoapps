@@ -22,6 +22,7 @@ interface EbyaheTapHubProps {
   statementEntries?: BankStatementEntry[];
   mode?: "hub" | "game";
   onSwitchMode?: (mode: "hub" | "game") => void;
+  isAdmin?: boolean;
 }
 
 const DEFAULT_ID_DATA: FreelancerIdData = {
@@ -69,6 +70,7 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
   statementEntries = DEFAULT_STATEMENT,
   mode,
   onSwitchMode,
+  isAdmin = false,
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>(
     mode === "game" ? "games" : "workspace"
@@ -79,7 +81,16 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
     setActiveTab(mode === "game" ? "games" : "workspace");
   }, [mode]);
 
+  React.useEffect(() => {
+    if (!isAdmin && (activeTab === "admin" || activeTab === "studio")) {
+      setActiveTab("workspace");
+    }
+  }, [isAdmin, activeTab]);
+
   const handleTabChange = (tab: HubTab) => {
+    if (!isAdmin && (tab === "admin" || tab === "studio")) {
+      return;
+    }
     setActiveTab(tab);
     if (onSwitchMode) {
       onSwitchMode(tab === "games" ? "game" : "hub");
@@ -95,6 +106,13 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
     { id: "studio", label: "Agent Studio" },
   ];
 
+  const visibleTabs = tabs.filter((tab) => {
+    if (!isAdmin && (tab.id === "admin" || tab.id === "studio")) {
+      return false;
+    }
+    return true;
+  });
+
   return (
     <div className="space-y-4 rounded-2xl border border-[#D4AF37]/40 bg-[#0B132B] p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 pb-3">
@@ -108,7 +126,7 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {tabs.map((tab) => (
+          {visibleTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -147,14 +165,14 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
           logoUrl={logoUrl}
         />
       )}
-      {activeTab === "admin" && (
+      {isAdmin && activeTab === "admin" && (
         <div className="space-y-4">
           <SuperAdminWalletPanel />
           <WalletSoundAdminPanel />
           <AgentStudioPanel />
         </div>
       )}
-      {activeTab === "studio" && <AgentStudioPanel />}
+      {isAdmin && activeTab === "studio" && <AgentStudioPanel />}
     </div>
   );
 };
