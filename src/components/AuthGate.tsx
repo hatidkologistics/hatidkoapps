@@ -38,10 +38,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   onGuestPreview,
 }) => {
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [role, setRole] = useState<UserRole>("passenger");
+  const [role, setRole] = useState<Exclude<UserRole, "admin">>("passenger");
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [password, setPassword] = useState("");
+  const [showAdminUnlock, setShowAdminUnlock] = useState(false);
+  const [adminCode, setAdminCode] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -55,18 +57,28 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       return;
     }
 
-    setError("");
-    const effectiveRole: UserRole = mode === "register" && role === "admin" ? "passenger" : role;
+    if (mode === "login" && showAdminUnlock) {
+      const expectedCode = import.meta.env.VITE_SUPER_ADMIN_CODE;
+      if (!expectedCode || adminCode.trim() !== expectedCode) {
+        setError(
+          "Hindi beripikado ang Super Admin code. Naka-lock ang admin login.",
+        );
+        return;
+      }
+      setError("");
+      onAuthenticated({
+        name: "Super Admin",
+        contact: contact.trim(),
+        role: "admin",
+      });
+      return;
+    }
 
+    setError("");
     onAuthenticated({
-      name:
-        mode === "register"
-          ? name.trim()
-          : effectiveRole === "admin"
-            ? "Super Admin"
-            : "E-Byahe Member",
+      name: mode === "register" ? name.trim() : "E-Byahe Member",
       contact: contact.trim(),
-      role: effectiveRole,
+      role,
     });
   };
 
@@ -106,7 +118,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             type="button"
             onClick={() => {
               setMode("register");
-              if (role === "admin") setRole("passenger");
+              setShowAdminUnlock(false);
               setError("");
             }}
             className={`rounded-lg py-2 text-xs font-extrabold transition ${
@@ -186,17 +198,44 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             </div>
           ) : (
             <div className="flex items-center justify-between rounded-xl border border-[#D4AF37]/20 bg-[#060B1A]/80 px-3 py-2 text-[11px]">
-              <span className="text-slate-300">Sign-in Mode</span>
+              <span className="text-slate-300">Account Type</span>
               <select
                 value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
+                onChange={(e) =>
+                  setRole(e.target.value as Exclude<UserRole, "admin">)
+                }
                 className="rounded-lg border border-[#D4AF37]/40 bg-[#121D38] px-2 py-1 font-bold text-[#D4AF37] outline-none"
               >
                 <option value="passenger">Passenger</option>
                 <option value="rider">Rider</option>
                 <option value="seller">Seller</option>
-                <option value="admin">Super Admin</option>
               </select>
+            </div>
+          )}
+
+          {mode === "login" && (
+            <div className="space-y-2 rounded-xl border border-white/10 bg-[#060B1A]/60 p-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAdminUnlock((prev) => !prev);
+                  setError("");
+                }}
+                className="text-[11px] font-bold text-amber-200/90 underline-offset-4 hover:underline"
+              >
+                {showAdminUnlock
+                  ? "Isara ang Super Admin Access Code"
+                  : "Super Admin Access (Protected)"}
+              </button>
+              {showAdminUnlock && (
+                <input
+                  type="password"
+                  value={adminCode}
+                  onChange={(e) => setAdminCode(e.target.value)}
+                  placeholder="Ilagay ang Super Admin access code"
+                  className="w-full rounded-lg border border-[#D4AF37]/40 bg-[#0B132B] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
+                />
+              )}
             </div>
           )}
 
