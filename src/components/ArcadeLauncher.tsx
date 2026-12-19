@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AiGamesBoard } from "./AiGamesBoard";
+import { CardTableBoard } from "./CardTableBoard";
 import { money, roundMoney } from "../lib/hatid-rules";
 
 export type GameId = "scatter" | "color" | "tongits" | "pusoy";
@@ -41,7 +42,7 @@ const GAMES: Record<GameId, GameConfig> = {
     title: "Golden Eagle Scatter Spin",
     tag: "SOLO ARCADE",
     seats: 1,
-    minBet: 10,
+    minBet: 1,
     rakePercent: 5,
     summary: "Full-screen reels, gold bonus multipliers, at instant round log.",
   },
@@ -50,7 +51,7 @@ const GAMES: Record<GameId, GameConfig> = {
     title: "Royal Color Game",
     tag: "QUICK TABLE",
     seats: 1,
-    minBet: 10,
+    minBet: 1,
     rakePercent: 5,
     summary: "3-dice gold stage na may malinaw na bet, win, at history strip.",
   },
@@ -59,7 +60,7 @@ const GAMES: Record<GameId, GameConfig> = {
     title: "Tong-its Multiplayer",
     tag: "3-SEAT TABLE",
     seats: 3,
-    minBet: 50,
+    minBet: 5,
     rakePercent: 5,
     summary: "Multiplayer lobby, sapaw/meld tracker, companion seats & table chat.",
   },
@@ -68,7 +69,7 @@ const GAMES: Record<GameId, GameConfig> = {
     title: "Pusoy 13-Card Table",
     tag: "4-SEAT TABLE",
     seats: 4,
-    minBet: 50,
+    minBet: 5,
     rakePercent: 5,
     summary: "4-seat table, hand-sort controls, companion seats & live chat.",
   },
@@ -99,12 +100,11 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
   const [progress, setProgress] = useState(0);
 
   const [wallet, setWallet] = useState(creditBalance);
-  const [bet, setBet] = useState(50);
+  const [bet, setBet] = useState(5);
   const [lastWin, setLastWin] = useState(0);
   const [roundNote, setRoundNote] = useState("Handa na ang mesa.");
 
-  // Multiplayer seat-fill & chat state for Tong-its / Pusoy
-  const [waitSeconds, setWaitSeconds] = useState(12);
+  const [waitSeconds, setWaitSeconds] = useState(10);
   const [seats, setSeats] = useState<SeatState[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -116,7 +116,7 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     if (!selectedGame) return;
 
     const cfg = GAMES[selectedGame];
-    setBet((prev) => (prev < cfg.minBet ? cfg.minBet : prev));
+    setBet(cfg.minBet);
     setIsLoadingGame(true);
     setProgress(12);
 
@@ -127,7 +127,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
       setIsLoadingGame(false);
     }, 1150);
 
-    // Initialize seats for multiplayer card tables
     const initialSeats: SeatState[] = Array.from({ length: cfg.seats }, (_, idx) => {
       if (idx === 0) {
         return {
@@ -153,7 +152,7 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
         id: "sys-1",
         sender: "Table Host",
         isBot: false,
-        text: `Pumasok sa ${cfg.title}. Transparent rake: ${cfg.rakePercent}% per pot.`,
+        text: `Pumasok sa ${cfg.title}. Min bet: ${money(cfg.minBet)} • Rake: ${cfg.rakePercent}% per pot.`,
         time: nowLabel(),
       },
     ]);
@@ -165,7 +164,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     };
   }, [selectedGame]);
 
-  // Countdown to fill remaining seats with named companion players
   useEffect(() => {
     if (!selectedGame || isLoadingGame || !isCardTable) return;
     if (waitSeconds <= 0) return;
@@ -213,7 +211,9 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
   const handlePlayRound = () => {
     if (!activeConfig) return;
     if (bet < activeConfig.minBet || bet > wallet) {
-      setRoundNote(`Kailangan ng minimum ${money(activeConfig.minBet)} at sapat na balance.`);
+      setRoundNote(
+        `Kailangan ng minimum ${money(activeConfig.minBet)} at sapat na balance.`,
+      );
       return;
     }
 
@@ -221,7 +221,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     const rake = roundMoney(pot * (activeConfig.rakePercent / 100));
     const netPot = roundMoney(pot - rake);
 
-    // Fair RNG round resolution (no rigged 80% override)
     const winChance = isCardTable ? 1 / activeConfig.seats : 0.45;
     const won = Math.random() < winChance;
 
@@ -230,15 +229,11 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
       const gain = roundMoney(payout - bet);
       setWallet((w) => roundMoney(w + gain));
       setLastWin(payout);
-      setRoundNote(
-        `PANALO! Payout ${money(payout)} (Rake: ${money(rake)}).`,
-      );
+      setRoundNote(`PANALO! Payout ${money(payout)} (Rake: ${money(rake)}).`);
     } else {
       setWallet((w) => roundMoney(w - bet));
       setLastWin(0);
-      setRoundNote(
-        `Talong kamay (-${money(bet)}). Table rake: ${money(rake)}.`,
-      );
+      setRoundNote(`Talong kamay (-${money(bet)}). Table rake: ${money(rake)}.`);
     }
 
     if (isCardTable) {
@@ -274,7 +269,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     ]);
     setChatInput("");
 
-    // Companion reply in table chat
     setTimeout(() => {
       const reply = BOT_BANTER[Math.floor(Math.random() * BOT_BANTER.length)];
       const speaker = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)];
@@ -291,7 +285,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     }, 550);
   };
 
-  // 1. LOBBY (1 card per game; walang naka-mount na laro sa likod)
   if (!selectedGame || !activeConfig) {
     return (
       <div className="space-y-4 rounded-3xl border border-[#D4AF37]/50 bg-[#070E21] p-4 text-white">
@@ -340,7 +333,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     );
   }
 
-  // 2. PER-GAME LOADING SCREEN (Golden Eagle theme)
   if (isLoadingGame) {
     return (
       <div className="flex min-h-[72vh] flex-col items-center justify-center rounded-3xl border border-[#D4AF37]/50 bg-[radial-gradient(circle_at_top,#1B2C55_0%,#0B132B_55%,#050914_100%)] p-6 text-center text-white">
@@ -366,13 +358,14 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
     );
   }
 
-  // 3. SINGLE FULL-SCREEN GAME STAGE
+  const betPresets = isCardTable ? [5, 20, 50, 100] : [1, 5, 20, 50];
+
   return (
     <div className="space-y-4 rounded-3xl border border-[#D4AF37]/50 bg-[radial-gradient(circle_at_top,#17264B_0%,#0B132B_60%,#050914_100%)] p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 pb-3">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/80">
-            Single-Game Stage • {activeConfig.tag}
+            Single-Game Stage • {activeConfig.tag} • Min {money(activeConfig.minBet)}
           </div>
           <h3 className="text-lg font-black text-[#D4AF37]">
             {activeConfig.title}
@@ -387,7 +380,6 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
         </button>
       </div>
 
-      {/* Bet / Win / Rake Strip */}
       <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[#D4AF37]/30 bg-[#060B1A]/90 p-3 text-xs">
         <div>
           <div className="text-[10px] text-slate-400">BALANCE</div>
@@ -405,9 +397,8 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
         </div>
       </div>
 
-      {/* Controls */}
       <div className="flex flex-wrap items-center gap-2">
-        {[50, 100, 250, 500].map((amt) => (
+        {betPresets.map((amt) => (
           <button
             key={amt}
             type="button"
@@ -434,66 +425,69 @@ export const ArcadeLauncher: React.FC<ArcadeLauncherProps> = ({
         {roundNote}
       </div>
 
-      {/* Multiplayer Seats & Table Chat for Tong-its / Pusoy */}
       {isCardTable ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#060B1A]/90 p-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-black text-[#D4AF37]">Table Seats</span>
-              <span className="text-slate-300">
-                {waitSeconds > 0
-                  ? `Seat-fill in ${waitSeconds}s`
-                  : "Table Full"}
-              </span>
-            </div>
-            {seats.map((seat) => (
-              <div
-                key={seat.seat}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0D1733] px-3 py-2 text-xs"
-              >
-                <div>
-                  <div className="font-bold text-white">{seat.name}</div>
-                  <div className="text-[10px] text-slate-400">
-                    {seat.cardsLeft} cards • {seat.status}
-                  </div>
-                </div>
-                <span className="rounded-md bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">
-                  Seat {seat.seat}
+        <div className="space-y-3">
+          <CardTableBoard game={selectedGame} />
+
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#060B1A]/90 p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-black text-[#D4AF37]">Table Seats</span>
+                <span className="text-slate-300">
+                  {waitSeconds > 0
+                    ? `Seat-fill in ${waitSeconds}s`
+                    : "Table Full"}
                 </span>
               </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col justify-between space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#060B1A]/90 p-3">
-            <div className="text-xs font-black text-[#D4AF37]">Table Chat</div>
-            <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1 text-xs">
-              {messages.map((m) => (
+              {seats.map((seat) => (
                 <div
-                  key={m.id}
-                  className="rounded-lg border border-white/10 bg-[#0D1733] px-2.5 py-1.5"
+                  key={seat.seat}
+                  className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0D1733] px-3 py-2 text-xs"
                 >
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-bold text-amber-200">{m.sender}</span>
-                    <span className="text-slate-400">{m.time}</span>
+                  <div>
+                    <div className="font-bold text-white">{seat.name}</div>
+                    <div className="text-[10px] text-slate-400">
+                      {seat.cardsLeft} cards • {seat.status}
+                    </div>
                   </div>
-                  <div className="text-slate-200">{m.text}</div>
+                  <span className="rounded-md bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">
+                    Seat {seat.seat}
+                  </span>
                 </div>
               ))}
             </div>
-            <form onSubmit={handleSendChat} className="flex gap-1.5">
-              <input
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Mag-chat sa mesa..."
-                className="flex-1 rounded-xl border border-[#D4AF37]/30 bg-[#0D1733] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-black text-[#060B1A]"
-              >
-                Send
-              </button>
-            </form>
+
+            <div className="flex flex-col justify-between space-y-2 rounded-2xl border border-[#D4AF37]/30 bg-[#060B1A]/90 p-3">
+              <div className="text-xs font-black text-[#D4AF37]">Table Chat</div>
+              <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1 text-xs">
+                {messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className="rounded-lg border border-white/10 bg-[#0D1733] px-2.5 py-1.5"
+                  >
+                    <div className="flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-amber-200">{m.sender}</span>
+                      <span className="text-slate-400">{m.time}</span>
+                    </div>
+                    <div className="text-slate-200">{m.text}</div>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleSendChat} className="flex gap-1.5">
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Mag-chat sa mesa..."
+                  className="flex-1 rounded-xl border border-[#D4AF37]/30 bg-[#0D1733] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-black text-[#060B1A]"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       ) : (
