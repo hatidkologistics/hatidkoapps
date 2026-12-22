@@ -10,14 +10,16 @@ import { useAccount } from "@/components/account-provider";
 import { AppShell, PageHeading } from "@/components/app-shell";
 import { BrandEmblem } from "@/components/brand";
 import { pageMeta } from "@/lib/page-meta";
+
 export const Route = createFileRoute("/auth")({
   head: () =>
     pageMeta(
       "Sign in",
-      "Sign in to your HATID KO APPS account to book, shop and access your wallet securely.",
+      "Sign in to your Ebyahetap (E-TAP) account to book, shop and access your wallet securely.",
     ),
   component: Auth,
 });
+
 function Auth() {
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [email, setEmail] = useState("");
@@ -29,11 +31,14 @@ function Auth() {
   const [consent, setConsent] = useState(false);
   const { user, refresh, signOut } = useAccount();
   const navigate = useNavigate();
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
     setMessage("");
-    const parsed = z.email().safeParse(email.trim());
+
+    const cleanEmail = email.trim().toLowerCase();
+    const parsed = z.string().email().safeParse(cleanEmail);
     if (!parsed.success) {
       setError("Enter a valid email address.");
       return;
@@ -46,34 +51,45 @@ function Auth() {
       setError("Enter your name and accept the terms.");
       return;
     }
+
     setBusy(true);
     try {
       if (mode === "reset") {
-        const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error: failure } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: window.location.origin + "/reset-password",
         });
         if (failure) throw failure;
         setMessage("Check your email for a password reset link.");
       } else if (mode === "signup") {
         const { error: failure } = await supabase.auth.signUp({
-          email,
+          email: cleanEmail,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { full_name: name.trim() } },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { full_name: name.trim() },
+          },
         });
         if (failure) throw failure;
         setMessage("Check your email to confirm your account before signing in.");
       } else {
-        const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
-        if (failure) throw failure;
+        const { data, error: failure } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+        if (failure || !data.session) {
+          throw failure || new Error("Invalid credentials.");
+        }
         await refresh();
         await navigate({ to: "/profile" });
       }
     } catch (failure) {
+      await supabase.auth.signOut();
       setError(failure instanceof Error ? failure.message : "Unable to sign in. Please try again.");
     } finally {
       setBusy(false);
     }
   }
+
   async function social(provider: "google" | "lovable") {
     setBusy(true);
     setError("");
@@ -95,6 +111,7 @@ function Auth() {
       setBusy(false);
     }
   }
+
   return (
     <AppShell>
       <div className="max-w-md mx-auto">
@@ -253,6 +270,7 @@ function Auth() {
     </AppShell>
   );
 }
+
 function GoogleLogo() {
   return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
