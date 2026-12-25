@@ -1,16 +1,20 @@
 {
-  "name": "HATID KO APPS",
-  "short_name": "HATID KO",
-  "description": "Your everyday delivery, shopping and wallet kasama in the Philippines.",
+  "name": "Ebyahetap",
+  "short_name": "E-TAP",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "theme_color": "#0B3D91",
-  "background_color": "#F8FAFC",
+  "background_color": "#060B1A",
+  "theme_color": "#D4AF37",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
