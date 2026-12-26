@@ -1,12 +1,13 @@
 import AdminRouteGuard from "../components/AdminRouteGuard";
-import CashInApprovalDock from "../components/CashInApprovalDock";
+import SuperAdminController from "../components/SuperAdminController";
+import { useAccount } from "../components/account-provider";
 
 export default function AdminRoutePage() {
+  const { user } = useAccount();
+
   return (
     <AdminRouteGuard>
-      <div className="space-y-4 p-4">
-        <CashInApprovalDock />
-      </div>
+      <SuperAdminController adminEmail={user?.email ?? "hatidkologistics@gmail.com"} />
     </AdminRouteGuard>
   );
 }
