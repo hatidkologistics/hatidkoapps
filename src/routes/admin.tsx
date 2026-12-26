@@ -7,7 +7,9 @@ export default function AdminRoutePage() {
 
   return (
     <AdminRouteGuard>
-      <SuperAdminController adminEmail={user?.email ?? "hatidkologistics@gmail.com"} />
+      <SuperAdminController
+        adminEmail={user?.email ?? "hatidkologistics@gmail.com"}
+      />
     </AdminRouteGuard>
   );
 }
