@@ -1,4 +1,4 @@
-import "./styles/ebyahetap-eagle.css";
+import "../styles/ebyahetap-eagle.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -57,6 +57,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
@@ -79,29 +80,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "HATID KO APPS" },
+      { title: "Ebyahetap (E-TAP)" },
       {
         name: "description",
-        content: "Your everyday delivery, shopping and wallet kasama in the Philippines.",
+        content: "Ebyahetap (E-TAP) logistics, marketplace, wallet, and arcade hub.",
       },
-      { name: "author", content: "Hatid Ko Platform Management" },
-      { property: "og:title", content: "HATID KO APPS" },
+      { name: "author", content: "Ebyahetap Platform Management" },
+      { property: "og:title", content: "Ebyahetap (E-TAP)" },
       {
         property: "og:description",
-        content: "Your everyday delivery, shopping and wallet kasama in the Philippines.",
+        content: "Ebyahetap (E-TAP) logistics, marketplace, wallet, and arcade hub.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0B3D91" },
+      { name: "theme-color", content: "#060B1A" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "HATID KO" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "E-TAP" },
     ],
     links: [
       {
