@@ -1,0 +1,64 @@
+:root {
+  --etap-bg-obsidian: #060b1a;
+  --etap-bg-slate: #0b132b;
+  --etap-bg-elevated: #111c3d;
+  --etap-gold: #d4af37;
+  --etap-gold-bright: #f5df8a;
+  --etap-border-gold: rgba(212, 175, 55, 0.36);
+  --etap-text: #f8fafc;
+  --etap-muted: #94a3b8;
+  --etap-ok: #16a34a;
+  --etap-warn: #f59e0b;
+  --etap-danger: #dc2626;
+}
+
+.etap-shell {
+  min-height: 100dvh;
+  background: radial-gradient(circle at top, #132047 0%, var(--etap-bg-obsidian) 58%);
+  color: var(--etap-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.etap-card {
+  background: linear-gradient(180deg, rgba(17, 28, 61, 0.92), rgba(11, 19, 43, 0.96));
+  border: 1px solid var(--etap-border-gold);
+  border-radius: 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.etap-gold-btn {
+  background: linear-gradient(135deg, var(--etap-gold-bright), var(--etap-gold));
+  color: var(--etap-bg-obsidian);
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+.etap-color-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.etap-color-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.etap-scatter-matrix {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.etap-scatter-block {
+  border: 1px solid var(--etap-border-gold);
+  background: var(--etap-bg-slate);
+  border-radius: 10px;
+  padding: 6px;
+}
