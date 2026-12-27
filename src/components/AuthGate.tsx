@@ -1,85 +1,109 @@
 import React, { useState } from "react";
+import { supabase } from "../lib/supabase";
 
-export type UserRole = "passenger" | "rider" | "seller" | "admin";
+export type UserRole = "passenger" | "rider" | "seller" | "admin" | "super_admin";
 
 export interface SessionUser {
-  name: string;
-  contact: string;
+  userId: string;
+  email: string;
   role: UserRole;
 }
 
 interface AuthGateProps {
   logoUrl?: string;
   onAuthenticated: (user: SessionUser) => void;
-  onGuestPreview: () => void;
 }
-
-const ROLE_LABELS: Record<
-  Exclude<UserRole, "admin">,
-  { title: string; hint: string }
-> = {
-  passenger: {
-    title: "Passenger",
-    hint: "Biyahe, Hatid Mart, at Pocket Wallet",
-  },
-  rider: {
-    title: "Rider",
-    hint: "May bond tier & 7-day biyahe bonus guide",
-  },
-  seller: {
-    title: "Seller",
-    hint: "₱0 activation fee • KYC required",
-  },
-};
 
 export const AuthGate: React.FC<AuthGateProps> = ({
   logoUrl = "/icon-512.png",
   onAuthenticated,
-  onGuestPreview,
 }) => {
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [role, setRole] = useState<Exclude<UserRole, "admin">>("passenger");
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showAdminUnlock, setShowAdminUnlock] = useState(false);
-  const [adminCode, setAdminCode] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contact.trim() || !password.trim()) {
-      setError("Ilagay ang mobile/email at password.");
+    setError("");
+    setMessage("");
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.includes("@") || password.length < 8) {
+      setError("Ilagay ang valid email address at password (kahit 8 characters).");
       return;
     }
-    if (mode === "register" && !name.trim()) {
+    if (mode === "register" && name.trim().length < 2) {
       setError("Ilagay ang buong pangalan para sa registration.");
       return;
     }
 
-    if (mode === "login" && showAdminUnlock) {
-      const expectedCode = import.meta.env.VITE_SUPER_ADMIN_CODE;
-      if (!expectedCode || adminCode.trim() !== expectedCode) {
-        setError(
-          "Hindi beripikado ang Super Admin code. Naka-lock ang admin login.",
-        );
+    setBusy(true);
+    try {
+      if (mode === "register") {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { full_name: name.trim() },
+          },
+        });
+        if (signUpError) throw signUpError;
+
+        if (!data.session || !data.user) {
+          setMessage("Naipadala ang confirmation link. I-verify muna ang email bago mag-login.");
+          return;
+        }
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", data.user.id)
+          .maybeSingle();
+
+        onAuthenticated({
+          userId: data.user.id,
+          email: data.user.email ?? cleanEmail,
+          role: (profile?.role as UserRole) ?? "passenger",
+        });
         return;
       }
-      setError("");
-      onAuthenticated({
-        name: "Super Admin",
-        contact: contact.trim(),
-        role: "admin",
-      });
-      return;
-    }
 
-    setError("");
-    onAuthenticated({
-      name: mode === "register" ? name.trim() : "E-Byahe Member",
-      contact: contact.trim(),
-      role,
-    });
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+
+      if (signInError || !data.session || !data.user) {
+        throw new Error(signInError?.message || "Maling email o password.");
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profileError || !profile?.role) {
+        await supabase.auth.signOut();
+        throw new Error("Walang beripikadong profile role ang account na ito.");
+      }
+
+      onAuthenticated({
+        userId: data.user.id,
+        email: data.user.email ?? cleanEmail,
+        role: profile.role as UserRole,
+      });
+    } catch (err) {
+      await supabase.auth.signOut();
+      setError(err instanceof Error ? err.message : "Nabigo ang authentication.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -88,14 +112,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({
         <div className="flex flex-col items-center text-center">
           <img
             src={logoUrl}
-            alt="E-Byahe Tap"
+            alt="Ebyahetap (E-TAP)"
             className="h-16 w-16 rounded-2xl border-2 border-[#D4AF37]/70 object-cover shadow-lg"
           />
           <h1 className="mt-3 text-xl font-black tracking-wide text-[#D4AF37]">
-            E-BYAHE TAP
+            Ebyahetap (E-TAP)
           </h1>
           <p className="text-xs text-slate-300">
-            Mag-sign in o gumawa ng bagong account bago pumasok sa Hub
+            Verified account lang ang pinapayagan sa Hub.
           </p>
         </div>
 
@@ -105,6 +129,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             onClick={() => {
               setMode("login");
               setError("");
+              setMessage("");
             }}
             className={`rounded-lg py-2 text-xs font-extrabold transition ${
               mode === "login"
@@ -118,8 +143,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             type="button"
             onClick={() => {
               setMode("register");
-              setShowAdminUnlock(false);
               setError("");
+              setMessage("");
             }}
             className={`rounded-lg py-2 text-xs font-extrabold transition ${
               mode === "register"
@@ -140,7 +165,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Hal. Juan Dela Cruz"
+                placeholder="Buong pangalan"
+                required
                 className="w-full rounded-xl border border-white/15 bg-[#060B1A] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#D4AF37]"
               />
             </div>
@@ -148,12 +174,14 @@ export const AuthGate: React.FC<AuthGateProps> = ({
 
           <div>
             <label className="mb-1 block text-[11px] font-bold text-slate-300">
-              Mobile Number o Email
+              Email Address
             </label>
             <input
-              value={contact}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="09xx-xxx-xxxx o email@domain.com"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              required
               className="w-full rounded-xl border border-white/15 bg-[#060B1A] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#D4AF37]"
             />
           </div>
@@ -167,77 +195,11 @@ export const AuthGate: React.FC<AuthGateProps> = ({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              minLength={8}
+              required
               className="w-full rounded-xl border border-white/15 bg-[#060B1A] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#D4AF37]"
             />
           </div>
-
-          {mode === "register" ? (
-            <div>
-              <label className="mb-1 block text-[11px] font-bold text-slate-300">
-                Piliin ang Role
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {(["passenger", "rider", "seller"] as const).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setRole(id)}
-                    className={`rounded-xl border p-2 text-left transition ${
-                      role === id
-                        ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#D4AF37]"
-                        : "border-white/10 bg-[#060B1A] text-slate-300"
-                    }`}
-                  >
-                    <div className="text-xs font-extrabold">{ROLE_LABELS[id].title}</div>
-                    <div className="mt-0.5 text-[10px] leading-tight text-slate-300">
-                      {ROLE_LABELS[id].hint}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between rounded-xl border border-[#D4AF37]/20 bg-[#060B1A]/80 px-3 py-2 text-[11px]">
-              <span className="text-slate-300">Account Type</span>
-              <select
-                value={role}
-                onChange={(e) =>
-                  setRole(e.target.value as Exclude<UserRole, "admin">)
-                }
-                className="rounded-lg border border-[#D4AF37]/40 bg-[#121D38] px-2 py-1 font-bold text-[#D4AF37] outline-none"
-              >
-                <option value="passenger">Passenger</option>
-                <option value="rider">Rider</option>
-                <option value="seller">Seller</option>
-              </select>
-            </div>
-          )}
-
-          {mode === "login" && (
-            <div className="space-y-2 rounded-xl border border-white/10 bg-[#060B1A]/60 p-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAdminUnlock((prev) => !prev);
-                  setError("");
-                }}
-                className="text-[11px] font-bold text-amber-200/90 underline-offset-4 hover:underline"
-              >
-                {showAdminUnlock
-                  ? "Isara ang Super Admin Access Code"
-                  : "Super Admin Access (Protected)"}
-              </button>
-              {showAdminUnlock && (
-                <input
-                  type="password"
-                  value={adminCode}
-                  onChange={(e) => setAdminCode(e.target.value)}
-                  placeholder="Ilagay ang Super Admin access code"
-                  className="w-full rounded-lg border border-[#D4AF37]/40 bg-[#0B132B] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
-                />
-              )}
-            </div>
-          )}
 
           {error && (
             <p className="rounded-lg border border-rose-400/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200">
@@ -245,23 +207,24 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             </p>
           )}
 
+          {message && (
+            <p className="rounded-lg border border-emerald-400/40 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">
+              {message}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-amber-200 via-[#D4AF37] to-amber-500 py-3 text-sm font-black text-[#060B1A] shadow-lg transition hover:brightness-105 active:scale-[0.99]"
+            disabled={busy}
+            className="w-full rounded-xl bg-gradient-to-r from-amber-200 via-[#D4AF37] to-amber-500 py-3 text-sm font-black text-[#060B1A] shadow-lg transition hover:brightness-105 disabled:opacity-50"
           >
-            {mode === "login" ? "Continue to E-Byahe Tap" : "Create Account"}
+            {busy
+              ? "Nagve-verify..."
+              : mode === "login"
+                ? "Sign In to Ebyahetap"
+                : "Create Verified Account"}
           </button>
         </form>
-
-        <div className="border-t border-white/10 pt-3 text-center">
-          <button
-            type="button"
-            onClick={onGuestPreview}
-            className="text-xs font-semibold text-amber-200/90 underline-offset-4 hover:underline"
-          >
-            Preview as Guest (Admin panels hidden)
-          </button>
-        </div>
       </div>
     </div>
   );
