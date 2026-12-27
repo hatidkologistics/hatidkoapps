@@ -23,10 +23,11 @@ interface EbyaheTapHubProps {
   mode?: "hub" | "game";
   onSwitchMode?: (mode: "hub" | "game") => void;
   isAdmin?: boolean;
+  isAuthenticated?: boolean;
 }
 
 const DEFAULT_ID_DATA: FreelancerIdData = {
-  fullName: "E-byahe Partner",
+  fullName: "Ebyahetap Partner",
   birthday: "1998-08-01",
   address: "Bagong Silang, North Caloocan",
   emergencyContact: "Emergency Contact — 0917-000-0000",
@@ -38,31 +39,20 @@ const DEFAULT_PAYSLIP: PayslipRecord = {
   cutoffLabel: "15th Cutoff",
   periodCovered: "Dec 1 – Dec 15, 2026",
   payDate: "Dec 15, 2026",
-  employeeName: "E-byahe Partner",
+  employeeName: "Ebyahetap Partner",
   userId: "USR-1001",
   walletId: "ET-WALLET-001",
   roleTitle: "Freelancer",
-  grossEarnings: 4500,
-  commissionOrFees: 360,
+  grossEarnings: 0,
+  commissionOrFees: 0,
   adjustmentsOrPenalties: 0,
-  netPay: 4140,
+  netPay: 0,
 };
 
-const DEFAULT_STATEMENT: BankStatementEntry[] = [
-  {
-    id: "TX-001",
-    date: "2026-12-14",
-    reference: "EBT-REF-001",
-    description: "Completed Biyahe & Delivery Payout",
-    category: "Earnings",
-    debit: 0,
-    credit: 1250,
-    runningBalance: 2450,
-  },
-];
+const DEFAULT_STATEMENT: BankStatementEntry[] = [];
 
 export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
-  creditBalance = 2450,
+  creditBalance = 0,
   logoUrl = "/icon-512.png",
   goldenEagleBgUrl,
   idData = DEFAULT_ID_DATA,
@@ -71,9 +61,10 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
   mode,
   onSwitchMode,
   isAdmin = false,
+  isAuthenticated = false,
 }) => {
   const [activeTab, setActiveTab] = useState<HubTab>(
-    mode === "game" ? "games" : "workspace"
+    mode === "game" ? "games" : "workspace",
   );
 
   React.useEffect(() => {
@@ -87,6 +78,19 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
     }
   }, [isAdmin, activeTab]);
 
+  if (!isAuthenticated) {
+    return (
+      <div className="rounded-2xl border border-[#D4AF37]/40 bg-[#0B132B] p-6 text-center text-white">
+        <h1 className="text-xl font-extrabold tracking-wide text-[#D4AF37]">
+          Ebyahetap (E-TAP)
+        </h1>
+        <p className="mt-2 text-sm text-slate-300">
+          Kailangan ng verified account login bago buksan ang Hub.
+        </p>
+      </div>
+    );
+  }
+
   const handleTabChange = (tab: HubTab) => {
     if (!isAdmin && (tab === "admin" || tab === "studio")) {
       return;
@@ -97,31 +101,26 @@ export const EbyaheTapHub: React.FC<EbyaheTapHubProps> = ({
     }
   };
 
-  const tabs: { id: HubTab; label: string }[] = [
+  const tabs: { id: HubTab; label: string; adminOnly?: boolean }[] = [
     { id: "workspace", label: "4-Page Board" },
     { id: "games", label: "AI Games" },
     { id: "id", label: "Freelancer ID" },
     { id: "docs", label: "Payslip & Statement" },
-    { id: "admin", label: "Super Admin Wallet" },
-    { id: "studio", label: "Agent Studio" },
+    { id: "admin", label: "Super Admin Wallet", adminOnly: true },
+    { id: "studio", label: "Agent Studio", adminOnly: true },
   ];
 
-  const visibleTabs = tabs.filter((tab) => {
-    if (!isAdmin && (tab.id === "admin" || tab.id === "studio")) {
-      return false;
-    }
-    return true;
-  });
+  const visibleTabs = tabs.filter((tab) => !tab.adminOnly || isAdmin);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#D4AF37]/40 bg-[#0B132B] p-4 text-white">
+    <div className="etap-shell space-y-4 rounded-2xl border border-[#D4AF37]/40 bg-[#0B132B] p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/25 pb-3">
         <div>
           <h1 className="text-xl font-extrabold tracking-wide text-[#D4AF37]">
-            E-BYAHE TAP
+            Ebyahetap (E-TAP)
           </h1>
           <p className="text-xs text-slate-300">
-            Your Everyday Biyahe Companion • https://ebyahetap.vercel.app
+            Your Everyday Biyahe Companion • E-TAP
           </p>
         </div>
 
