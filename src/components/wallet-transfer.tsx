@@ -33,7 +33,9 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   const rawBalance = Number(account?.wallet?.balance ?? 0);
   const availableCredit =
     Number.isFinite(rawBalance) && rawBalance > 0 ? rawBalance : 0;
-  const ownWalletCode = (account?.profile?.wallet_code ?? "")
+
+  const profileWithCode = account?.profile as { wallet_code?: string } | null | undefined;
+  const ownWalletCode = (profileWithCode?.wallet_code ?? "")
     .trim()
     .toUpperCase();
 
@@ -74,8 +76,8 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
       const { error } = await supabase.rpc("transfer_user_pitaka", {
         p_recipient_wallet_code: cleanCode,
         p_amount: num,
-        p_note: cleanNote || "Ebyahetap user wallet credit transfer",
         p_request: requestId,
+        p_notes: cleanNote || "Ebyahetap user wallet credit transfer",
       });
 
       if (error) {
