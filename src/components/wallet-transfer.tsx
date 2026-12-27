@@ -31,8 +31,11 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
   const rawBalance = Number(account?.wallet?.balance ?? 0);
-  const availableCredit = Number.isFinite(rawBalance) && rawBalance > 0 ? rawBalance : 0;
-  const ownWalletCode = (account?.profile?.wallet_code ?? "").trim().toUpperCase();
+  const availableCredit =
+    Number.isFinite(rawBalance) && rawBalance > 0 ? rawBalance : 0;
+  const ownWalletCode = (account?.profile?.wallet_code ?? "")
+    .trim()
+    .toUpperCase();
 
   async function handleTransfer(e: React.FormEvent) {
     e.preventDefault();
@@ -43,7 +46,9 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
     const cleanNote = note.trim().slice(0, 140);
 
     if (!cleanCode || !WALLET_CODE_REGEX.test(cleanCode)) {
-      toast.error("Maglagay ng valid na Recipient Wallet Code (hal. HK-BOT-RIDER1).");
+      toast.error(
+        "Maglagay ng valid na Recipient Wallet Code (hal. ET-RIDER1).",
+      );
       return;
     }
 
@@ -69,7 +74,7 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
       const { error } = await supabase.rpc("transfer_user_pitaka", {
         p_recipient_wallet_code: cleanCode,
         p_amount: num,
-        p_note: cleanNote || "User wallet credit transfer",
+        p_note: cleanNote || "Ebyahetap user wallet credit transfer",
         p_request: requestId,
       });
 
@@ -86,7 +91,9 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
       toast.success(`Naipadala ang ${money(num)} wallet credit sa ${cleanCode}.`);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Hindi natuloy ang wallet credit transfer.",
+        err instanceof Error
+          ? err.message
+          : "Hindi natuloy ang wallet credit transfer.",
       );
     } finally {
       setSubmitting(false);
@@ -107,17 +114,17 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
             Transfer Wallet Credit
           </DialogTitle>
           <DialogDescription>
-            Magpadala ng sarili mong <strong>Wallet Credit</strong> sa kapwa user (customer, rider,
-            o seller) gamit ang kanilang Wallet Code.
+            Magpadala ng sarili mong <strong>Wallet Credit</strong> sa kapwa
+            user (customer, rider, o seller) gamit ang kanilang Wallet Code.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={(e) => void handleTransfer(e)} className="form-stack">
-          <div className="notice text-xs flex items-start gap-2">
-            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+          <div className="notice flex items-start gap-2 text-xs">
+            <AlertCircle size={16} className="mt-0.5 shrink-0" />
             <span>
-              Available Wallet Credit: <strong>{money(availableCredit)}</strong>. Ang reward
-              balance ay nakahiwalay at hindi puwedeng i-transfer.
+              Available Wallet Credit: <strong>{money(availableCredit)}</strong>.
+              Ang reward balance ay nakahiwalay at hindi puwedeng i-transfer.
             </span>
           </div>
 
@@ -129,7 +136,7 @@ export function WalletTransfer({ open, onOpenChange }: WalletTransferProps) {
               id="transfer-recipient-code"
               value={recipientCode}
               onChange={(e) => setRecipientCode(e.target.value.toUpperCase())}
-              placeholder="Halimbawa: HK-BOT-RIDER1"
+              placeholder="Halimbawa: ET-RIDER1"
               maxLength={32}
               disabled={submitting}
               required
