@@ -5,7 +5,7 @@ interface SecureAuthGateProps {
   onAuthenticated: (params: {
     userId: string;
     email: string;
-    role: "passenger" | "rider" | "seller" | "admin";
+    role: "passenger" | "rider" | "seller" | "admin" | "super_admin";
   }) => void;
 }
 
@@ -18,16 +18,18 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
   const [fullName, setFullName] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setInfoMsg("");
     setLoading(true);
 
     try {
       const cleanEmail = email.trim().toLowerCase();
-      if (!cleanEmail || password.length < 6) {
-        throw new Error("Ilagay ang valid email at password (6+ chars).");
+      if (!cleanEmail.includes("@") || password.length < 8) {
+        throw new Error("Ilagay ang valid email at password (kahit 8 characters).");
       }
 
       if (mode === "signup") {
@@ -35,28 +37,21 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
           email: cleanEmail,
           password,
           options: {
-            data: { full_name: fullName.trim() || "E-Byahe User" },
+            emailRedirectTo: window.location.origin,
+            data: { full_name: fullName.trim() || "Ebyahetap User" },
           },
         });
         if (error) throw error;
-        if (!data.user) {
-          throw new Error("I-check ang email mo para i-confirm ang account.");
+        if (!data.session || !data.user) {
+          setInfoMsg("I-check ang email mo para i-confirm ang account bago mag-login.");
+          return;
         }
 
-        // Laging 'passenger' sa signup; hindi puwedeng maging admin dito
-        await supabase.from("profiles").upsert(
-          {
-            id: data.user.id,
-            role: "passenger",
-            full_name: fullName.trim() || "E-Byahe User",
-          },
-          { onConflict: "id" }
-        );
-
+        const dbRole = (await getCurrentUserRole()) ?? "passenger";
         onAuthenticated({
           userId: data.user.id,
           email: data.user.email || cleanEmail,
-          role: "passenger",
+          role: dbRole,
         });
         return;
       }
@@ -65,10 +60,15 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
         email: cleanEmail,
         password,
       });
-      if (error) throw error;
-      if (!data.user) throw new Error("Hindi nahanap ang session.");
+      if (error || !data.session || !data.user) {
+        throw new Error(error?.message || "Hindi nahanap ang valid session.");
+      }
 
-      const dbRole = (await getCurrentUserRole()) ?? "passenger";
+      const dbRole = await getCurrentUserRole();
+      if (!dbRole) {
+        await supabase.auth.signOut();
+        throw new Error("Walang naka-assign na role sa profile mo.");
+      }
 
       onAuthenticated({
         userId: data.user.id,
@@ -76,6 +76,7 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
         role: dbRole,
       });
     } catch (err: unknown) {
+      await supabase.auth.signOut();
       setErrorMsg(err instanceof Error ? err.message : "Nabigo ang login.");
     } finally {
       setLoading(false);
@@ -89,13 +90,14 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
     >
       <div className="flex items-center justify-between">
         <h2 className="text-base font-black text-[#D4AF37]">
-          {mode === "login" ? "E-Byahe Tap Sign In" : "Gumawa ng Account"}
+          {mode === "login" ? "Ebyahetap (E-TAP) Sign In" : "Gumawa ng Account"}
         </h2>
         <button
           type="button"
           onClick={() => {
             setMode(mode === "login" ? "signup" : "login");
             setErrorMsg("");
+            setInfoMsg("");
           }}
           className="text-xs font-bold text-amber-300 underline"
         >
@@ -106,6 +108,7 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
       {mode === "signup" && (
         <input
           type="text"
+          required
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Buong Pangalan"
@@ -125,6 +128,7 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
       <input
         type="password"
         required
+        minLength={8}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         placeholder="Password"
@@ -134,6 +138,12 @@ export const SecureAuthGate: React.FC<SecureAuthGateProps> = ({
       {errorMsg && (
         <div className="rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-200">
           {errorMsg}
+        </div>
+      )}
+
+      {infoMsg && (
+        <div className="rounded-xl border border-emerald-400/40 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">
+          {infoMsg}
         </div>
       )}
 
