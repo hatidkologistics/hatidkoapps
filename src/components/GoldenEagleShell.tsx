@@ -6,7 +6,6 @@ import {
   type Vehicle,
 } from "../lib/hatid-rules";
 import type { SessionUser } from "./AuthGate";
-import { WalletAction } from "./wallet-action";
 import { WalletRequestsPanel } from "./WalletRequestsPanel";
 import { SuperAdminApprovalDock } from "./SuperAdminApprovalDock";
 import { FreelancerIdCard, type FreelancerIdData } from "./FreelancerIdCard";
@@ -19,7 +18,7 @@ import { supabase } from "../lib/supabase";
 
 type FourPageTab = "home" | "wallet" | "history" | "profile";
 type HomeSubView = "overview" | "mart" | "ride" | "padala" | "pasabay";
-type WalletSubTab = "cashin" | "cashout" | "transfer";
+type WalletSubTab = "requests" | "transfer" | "admin";
 type ProfileSubTab = "account" | "id" | "docs";
 
 interface HistoryEntry {
@@ -58,6 +57,7 @@ interface BonusCreditState {
 }
 
 const WALLET_CODE_REGEX = /^[A-Z0-9-]{4,32}$/;
+const SUPER_ADMIN_MASTER_BUDGET = 999_999_999;
 
 export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
   user,
@@ -78,8 +78,17 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
 }) => {
   const [tab, setTab] = useState<FourPageTab>("home");
   const [subView, setSubView] = useState<HomeSubView>("overview");
-  const [walletSubTab, setWalletSubTab] = useState<WalletSubTab>("cashin");
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>("account");
+
+  const isSuperAdmin =
+    user?.role === "super_admin" ||
+    user?.email?.toLowerCase() === "hatidkologistics@gmail.com";
+  const isAdminOrSuperAdmin = user?.role === "admin" || isSuperAdmin;
+  const isRiderOrAdmin = user?.role === "rider" || isAdminOrSuperAdmin;
+
+  const [walletSubTab, setWalletSubTab] = useState<WalletSubTab>(
+    isSuperAdmin ? "admin" : "requests",
+  );
 
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle>("Motorcycle");
   const [historyFilter, setHistoryFilter] = useState<"all" | "ride" | "wallet">("all");
@@ -104,10 +113,14 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
   const displayName = isGuest
     ? "Guest"
     : user?.email?.split("@")[0] || "Ebyahetap Member";
-  const displayRole = (user?.role || "passenger").toUpperCase();
-  const isAdminOrSuperAdmin =
-    user?.role === "admin" || user?.role === "super_admin";
-  const isRiderOrAdmin = user?.role === "rider" || isAdminOrSuperAdmin;
+  const displayRole = isSuperAdmin
+    ? "SUPER_ADMIN"
+    : (user?.role || "passenger").toUpperCase();
+
+  // Iisang wallet balance lang ang umiiral: 9-digit master budget para sa Super Admin, personal balance para sa users.
+  const activeWalletBalance = isSuperAdmin
+    ? Math.max(creditBalance, SUPER_ADMIN_MASTER_BUDGET)
+    : creditBalance;
 
   const resolvedIdData: FreelancerIdData = idData ?? {
     fullName: displayName,
@@ -187,7 +200,7 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
       setTransferMsg({ type: "err", text: "Ilagay ang valid na amount." });
       return;
     }
-    if (amt > creditBalance) {
+    if (!isSuperAdmin && amt > activeWalletBalance) {
       setTransferMsg({ type: "err", text: "Kulang ang available wallet balance." });
       return;
     }
@@ -305,42 +318,22 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
                 <div className="mt-3 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#E6C767] via-[#D4AF37] to-[#B08A24] px-4 py-3 text-[#060B1A]">
                   <div>
                     <div className="text-[10px] font-extrabold uppercase">
-                      Pocket Wallet
+                      {isSuperAdmin ? "Master App Budget (9-Digit)" : "E-TAP Wallet"}
                     </div>
-                    <div className="text-lg font-black">{money(creditBalance)}</div>
+                    <div className="text-lg font-black">
+                      {money(activeWalletBalance)}
+                    </div>
                   </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWalletSubTab("cashin");
-                        setTab("wallet");
-                      }}
-                      className="rounded-lg bg-[#060B1A] px-2.5 py-1.5 text-[11px] font-extrabold text-[#D4AF37]"
-                    >
-                      Cash In
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWalletSubTab("cashout");
-                        setTab("wallet");
-                      }}
-                      className="rounded-lg border border-[#060B1A]/30 bg-white/85 px-2.5 py-1.5 text-[11px] font-extrabold text-[#060B1A]"
-                    >
-                      Withdraw
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWalletSubTab("transfer");
-                        setTab("wallet");
-                      }}
-                      className="rounded-lg border border-[#060B1A]/30 bg-white/85 px-2.5 py-1.5 text-[11px] font-extrabold text-[#060B1A]"
-                    >
-                      Transfer
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWalletSubTab(isSuperAdmin ? "admin" : "requests");
+                      setTab("wallet");
+                    }}
+                    className="rounded-lg bg-[#060B1A] px-3 py-1.5 text-[11px] font-extrabold text-[#D4AF37]"
+                  >
+                    {isSuperAdmin ? "Approval Dock" : "Open Wallet"}
+                  </button>
                 </div>
               </div>
 
@@ -374,51 +367,98 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
         <div className="space-y-4">
           <div className="rounded-2xl border border-[#D4AF37] bg-gradient-to-br from-[#F3DC8B] via-[#D4AF37] to-[#9E7819] p-5 text-[#060B1A] shadow-xl">
             <div className="text-[11px] font-extrabold uppercase">
-              Pocket Wallet • Ebyahetap (E-TAP)
+              {isSuperAdmin
+                ? "Master App Budget • Ebyahetap (E-TAP)"
+                : "Single E-TAP Wallet • Ebyahetap (E-TAP)"}
             </div>
-            <div className="mt-1 text-3xl font-black">{money(creditBalance)}</div>
+            <div className="mt-1 text-3xl font-black">
+              {money(activeWalletBalance)}
+            </div>
             <div className="mt-1 text-xs font-semibold">
-              Available Cash Balance • Subject to Admin Verification
+              {isSuperAdmin
+                ? "9-Digit Shared App Budget para sa lahat ng users"
+                : "Available Cash Balance • Subject to Admin Verification"}
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#D4AF37]/30 bg-[#060B1A] p-1">
-            {(
-              [
-                ["cashin", "Cash In"],
-                ["cashout", "Cash Out"],
-                ["transfer", "Transfer"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setWalletSubTab(id);
-                  setTransferMsg(null);
-                }}
-                className={`rounded-lg py-2 text-xs font-extrabold transition ${
-                  walletSubTab === id
-                    ? "bg-[#D4AF37] text-[#060B1A]"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#D4AF37]/30 bg-[#060B1A] p-1">
+            {isAdminOrSuperAdmin ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setWalletSubTab("admin")}
+                  className={`rounded-lg py-2 text-xs font-extrabold ${
+                    walletSubTab === "admin"
+                      ? "bg-[#D4AF37] text-[#060B1A]"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Approval Queue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWalletSubTab("transfer");
+                    setTransferMsg(null);
+                  }}
+                  className={`rounded-lg py-2 text-xs font-extrabold ${
+                    walletSubTab === "transfer"
+                      ? "bg-[#D4AF37] text-[#060B1A]"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Budget Transfer
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setWalletSubTab("requests")}
+                  className={`rounded-lg py-2 text-xs font-extrabold ${
+                    walletSubTab === "requests"
+                      ? "bg-[#D4AF37] text-[#060B1A]"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Cash In / Withdraw
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWalletSubTab("transfer");
+                    setTransferMsg(null);
+                  }}
+                  className={`rounded-lg py-2 text-xs font-extrabold ${
+                    walletSubTab === "transfer"
+                      ? "bg-[#D4AF37] text-[#060B1A]"
+                      : "text-slate-300"
+                  }`}
+                >
+                  Transfer
+                </button>
+              </>
+            )}
           </div>
 
-          <div className="rounded-2xl border border-[#D4AF37]/35 bg-[#0B132B] p-3 text-slate-900">
-            {walletSubTab === "cashin" && (
-              <WalletAction type="deposit" onSuccess={() => onRefreshWallet?.()} />
+          <div className="rounded-2xl border border-[#D4AF37]/35 bg-[#0B132B] p-3">
+            {isAdminOrSuperAdmin && walletSubTab === "admin" && (
+              <SuperAdminApprovalDock />
             )}
-            {walletSubTab === "cashout" && (
-              <WalletAction type="withdraw" onSuccess={() => onRefreshWallet?.()} />
+
+            {!isAdminOrSuperAdmin && walletSubTab === "requests" && (
+              <WalletRequestsPanel />
             )}
+
             {walletSubTab === "transfer" && (
-              <form onSubmit={(e) => void handleTransfer(e)} className="space-y-3 p-2 text-white">
+              <form
+                onSubmit={(e) => void handleTransfer(e)}
+                className="space-y-3 p-2 text-white"
+              >
                 <div className="text-xs font-black uppercase text-[#D4AF37]">
-                  User-to-User Credit Transfer
+                  {isSuperAdmin
+                    ? "Allocate Budget to User Wallet"
+                    : "User-to-User Credit Transfer"}
                 </div>
                 <input
                   value={transferRecipient}
@@ -466,35 +506,33 @@ export const GoldenEagleShell: React.FC<GoldenEagleShellProps> = ({
             )}
           </div>
 
-          <WalletRequestsPanel />
-
-          {isAdminOrSuperAdmin && <SuperAdminApprovalDock />}
-
-          <div className="rounded-2xl border border-[#D4AF37]/35 bg-[#0B132B] p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase text-[#D4AF37]">
-                7-Day Biyahe Credit Bonus
-              </span>
-              <span className="rounded-full bg-[#D4AF37]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#D4AF37]">
-                Non-withdrawable
-              </span>
+          {!isSuperAdmin && (
+            <div className="rounded-2xl border border-[#D4AF37]/35 bg-[#0B132B] p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase text-[#D4AF37]">
+                  7-Day Biyahe Credit Bonus
+                </span>
+                <span className="rounded-full bg-[#D4AF37]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#D4AF37]">
+                  Non-withdrawable
+                </span>
+              </div>
+              <div className="mt-2 text-lg font-black text-white">
+                {money(Math.max(0, bonusCredit.amount - bonusCredit.usedAmount))}
+              </div>
+              <p className="mt-1 text-xs text-slate-300">{bonusStatusNote}</p>
+              {bonusCredit.amount > 0 && !bonusCredit.activated && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBonusCredit((prev) => ({ ...prev, activated: true }))
+                  }
+                  className="mt-3 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-black text-[#060B1A]"
+                >
+                  Mark Bonus as In-Use (Biyahe Only)
+                </button>
+              )}
             </div>
-            <div className="mt-2 text-lg font-black text-white">
-              {money(Math.max(0, bonusCredit.amount - bonusCredit.usedAmount))}
-            </div>
-            <p className="mt-1 text-xs text-slate-300">{bonusStatusNote}</p>
-            {bonusCredit.amount > 0 && !bonusCredit.activated && (
-              <button
-                type="button"
-                onClick={() =>
-                  setBonusCredit((prev) => ({ ...prev, activated: true }))
-                }
-                className="mt-3 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-black text-[#060B1A]"
-              >
-                Mark Bonus as In-Use (Biyahe Only)
-              </button>
-            )}
-          </div>
+          )}
         </div>
       )}
 
