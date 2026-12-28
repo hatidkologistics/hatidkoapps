@@ -66,7 +66,9 @@ export function WalletAction({
   }, [cashInMethod, validCashInAmount, qrSourceWallet]);
 
   async function uploadProof(userId: string, file: File, prefix: string): Promise<string> {
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const ext = (file.name.split(".").pop() || "jpg")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
     const filePath = `${userId}/${prefix}-${Date.now()}.${ext || "jpg"}`;
 
     const { error: uploadError } = await supabase.storage
@@ -136,13 +138,7 @@ export function WalletAction({
         }
 
         setSubmittedInfo(
-          `Naipadala na sa Super Admin ang Cash-In request (₱${validCashInAmount.toFixed(
-            2,
-          )} send, -₱${cashInSummary.deduction.toFixed(
-            2,
-          )} deduction, ₱${cashInSummary.netCredit.toFixed(
-            2,
-          )} net credit). Hintayin ang verification bago ma-release sa Ebyahetap wallet.`
+          `Naipadala na sa Super Admin ang Cash-In request (₱${validCashInAmount.toFixed(2)} send, -₱${cashInSummary.deduction.toFixed(2)} deduction, ₱${cashInSummary.netCredit.toFixed(2)} net credit).`,
         );
         setCashInRef("");
         setProofFile(null);
@@ -183,9 +179,7 @@ export function WalletAction({
       }
 
       setSubmittedInfo(
-        `Naipadala na sa Super Admin ang Withdraw request (₱${amt.toFixed(
-          2,
-        )} via ${payoutChannel.toUpperCase()} — ${cleanName}, ${cleanNumber}). Ma-deduct sa wallet kapag na-verify at may attached payout receipt.`
+        `Naipadala na sa Super Admin ang Withdraw request (₱${amt.toFixed(2)} via ${payoutChannel.toUpperCase()} — ${cleanName}, ${cleanNumber}).`,
       );
       setAccountName("");
       setAccountNumber("");
@@ -382,7 +376,7 @@ export function WalletAction({
       className="my-2 flex flex-col gap-3 rounded-xl border bg-white p-4 text-left text-gray-900"
     >
       <div className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-950">
-        Marereceive ng <strong>Super Admin</strong> ang request mo kasama ang channel, pangalan, number, at amount. Kapag na-verify at naipadala na, may naka-attach na transaction receipt.
+        Marereceive ng <strong>Super Admin</strong> ang request mo kasama ang channel, pangalan, number, at amount.
       </div>
 
       <label className="block text-xs font-semibold">
