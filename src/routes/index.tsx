@@ -164,7 +164,9 @@ function IndexRoute() {
           />
         ) : (
           <div className="space-y-4">
-            {isSuperAdmin && <SuperAdminDock />}
+            {isSuperAdmin && (
+              <SuperAdminDock onOpenWalletTab={() => setActiveTab("hub")} />
+            )}
 
             {activeTab === "game" ? (
               <div className="space-y-3">
