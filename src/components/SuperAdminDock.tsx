@@ -1,14 +1,17 @@
 import React, { useState } from "react";
 import { AgentStudioPanel } from "./AgentStudioPanel";
-import { SuperAdminWalletPanel } from "./SuperAdminWalletPanel";
 import { WalletSoundAdminPanel } from "./WalletSoundAdminPanel";
 import { ControllerPanel } from "./controller-panel";
 
-type AdminTool = "wallet" | "controller" | "sound" | "studio";
+type AdminTool = "controller" | "sound" | "studio";
 
-export const SuperAdminDock: React.FC = () => {
+interface SuperAdminDockProps {
+  onOpenWalletTab?: () => void;
+}
+
+export const SuperAdminDock: React.FC<SuperAdminDockProps> = ({ onOpenWalletTab }) => {
   const [open, setOpen] = useState(true);
-  const [tool, setTool] = useState<AdminTool>("wallet");
+  const [tool, setTool] = useState<AdminTool>("controller");
 
   return (
     <section className="mb-4 rounded-2xl border border-[#D4AF37]/60 bg-[#0D1733] p-3.5 text-white shadow-xl">
@@ -18,7 +21,7 @@ export const SuperAdminDock: React.FC = () => {
             Super Admin Dock
           </span>
           <span className="text-xs font-bold text-amber-200">
-            Active Controls: Wallet • Controller • Sound • Studio
+            Single Wallet Active • Controller • Sound • Studio
           </span>
         </div>
 
@@ -34,9 +37,18 @@ export const SuperAdminDock: React.FC = () => {
       {open && (
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-1.5">
+            {onOpenWalletTab && (
+              <button
+                type="button"
+                onClick={onOpenWalletTab}
+                className="rounded-lg border border-[#D4AF37]/50 bg-[#142246] px-3 py-1.5 text-xs font-extrabold text-[#D4AF37]"
+              >
+                Open Master Wallet
+              </button>
+            )}
+
             {(
               [
-                ["wallet", "Super Admin Wallet"],
                 ["controller", "Controller Panel"],
                 ["sound", "Wallet Sound Admin"],
                 ["studio", "Agent Studio"],
@@ -58,7 +70,6 @@ export const SuperAdminDock: React.FC = () => {
           </div>
 
           <div className="rounded-xl border border-[#D4AF37]/25 bg-[#060B1A]/90 p-3">
-            {tool === "wallet" && <SuperAdminWalletPanel />}
             {tool === "controller" && <ControllerPanel />}
             {tool === "sound" && <WalletSoundAdminPanel />}
             {tool === "studio" && <AgentStudioPanel />}
