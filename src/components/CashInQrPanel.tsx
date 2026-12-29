@@ -4,6 +4,7 @@ export type CashInChannel = "QR_PH" | "GCASH_QR" | "MAYA_QR";
 
 interface CashInQrPanelProps {
   userId: string;
+  onClose?: () => void;
   onSubmitRequest: (payload: {
     channel: CashInChannel;
     amount: number;
@@ -18,23 +19,24 @@ const CHANNEL_META: Record<
 > = {
   QR_PH: {
     label: "QR Ph",
-    subtitle: "Universal QR (Banks & E-Wallets)",
+    subtitle: "Universal QR",
     prefix: "QRPH",
   },
   GCASH_QR: {
     label: "GCash QR",
-    subtitle: "Direct GCash merchant/receiver QR",
+    subtitle: "Direct GCash",
     prefix: "GCASH",
   },
   MAYA_QR: {
     label: "Maya QR",
-    subtitle: "Direct Maya Business QR transfer",
+    subtitle: "Direct Maya",
     prefix: "MAYA",
   },
 };
 
 export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
   userId,
+  onClose,
   onSubmitRequest,
 }) => {
   const [channel, setChannel] = useState<CashInChannel>("QR_PH");
@@ -44,12 +46,12 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const numericAmount = useMemo(() => {
-    const cleaned = Number(amountInput);
-    return Number.isFinite(cleaned) && cleaned > 0 ? cleaned : 0;
+    const val = Number(amountInput);
+    return Number.isFinite(val) && val > 0 ? val : 0;
   }, [amountInput]);
 
   const qrPayload = useMemo(() => {
-    if (!qrGenerated || numericAmount <= 0) return "";
+    if (!qrGenerated || numericAmount < 1) return "";
     const meta = CHANNEL_META[channel];
     return `EBYAHETAP|E-TAP|${meta.prefix}|AMT:${numericAmount.toFixed(2)}|UID:${userId}`;
   }, [qrGenerated, numericAmount, channel, userId]);
@@ -60,21 +62,6 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
       qrPayload
     )}`;
   }, [qrPayload]);
-
-  const handleGenerateQr = () => {
-    if (numericAmount < 1) return;
-    setQrGenerated(true);
-  };
-
-  const handleChannelChange = (next: CashInChannel) => {
-    setChannel(next);
-    setQrGenerated(false);
-  };
-
-  const handleAmountChange = (val: string) => {
-    setAmountInput(val);
-    setQrGenerated(false);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,8 +74,8 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
         referenceNo: referenceNo.trim(),
         qrPayload,
       });
-      setReferenceNo("");
       setAmountInput("");
+      setReferenceNo("");
       setQrGenerated(false);
     } finally {
       setSubmitting(false);
@@ -98,10 +85,25 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="space-y-4 rounded-2xl border border-[#D4AF37]/40 bg-[#0B132B] p-4 text-white"
+      className="mt-3 space-y-4 rounded-2xl border border-[#D4AF37]/50 bg-[#0B132B] p-4 text-white"
     >
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-black uppercase tracking-wider text-[#D4AF37]">
+          Cash-In QR Generator
+        </span>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-300"
+          >
+            Isara
+          </button>
+        )}
+      </div>
+
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">
+        <p className="text-[11px] font-bold uppercase text-slate-300">
           1. Piliin kung saan mag-ca-cash in
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2">
@@ -111,17 +113,18 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
               <button
                 key={key}
                 type="button"
-                onClick={() => handleChannelChange(key)}
-                className={`rounded-xl border px-2 py-2.5 text-left transition ${
+                onClick={() => {
+                  setChannel(key);
+                  setQrGenerated(false);
+                }}
+                className={`rounded-xl border px-2 py-2 text-left ${
                   active
                     ? "border-[#D4AF37] bg-[#D4AF37] text-[#060B1A]"
                     : "border-white/15 bg-[#060B1A] text-slate-200"
                 }`}
               >
                 <div className="text-xs font-black">{CHANNEL_META[key].label}</div>
-                <div className="text-[10px] opacity-80">
-                  {CHANNEL_META[key].subtitle}
-                </div>
+                <div className="text-[10px] opacity-80">{CHANNEL_META[key].subtitle}</div>
               </button>
             );
           })}
@@ -129,7 +132,7 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
       </div>
 
       <div>
-        <label className="block text-xs font-extrabold uppercase tracking-wider text-[#D4AF37]">
+        <label className="block text-[11px] font-bold uppercase text-slate-300">
           2. Ilagay ang Amount (₱)
         </label>
         <input
@@ -137,17 +140,23 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
           min={1}
           step="0.01"
           inputMode="decimal"
-          placeholder="Hal. 150, 500, 1250"
+          placeholder="Maglagay ng halaga (hal. 150, 300, 1200)"
           value={amountInput}
-          onChange={(e) => handleAmountChange(e.target.value)}
+          onChange={(e) => {
+            setAmountInput(e.target.value);
+            setQrGenerated(false);
+          }}
           className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#060B1A] px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-[#D4AF37]"
         />
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {[100, 200, 500, 1000, 2500].map((preset) => (
+          {[100, 250, 500, 1000, 2500].map((preset) => (
             <button
               key={preset}
               type="button"
-              onClick={() => handleAmountChange(String(preset))}
+              onClick={() => {
+                setAmountInput(String(preset));
+                setQrGenerated(false);
+              }}
               className="rounded-lg border border-[#D4AF37]/35 bg-[#060B1A] px-2.5 py-1 text-xs font-bold text-[#D4AF37]"
             >
               ₱{preset}
@@ -159,7 +168,7 @@ export const CashInQrPanel: React.FC<CashInQrPanelProps> = ({
       <button
         type="button"
         disabled={numericAmount < 1}
-        onClick={handleGenerateQr}
+        onClick={() => setQrGenerated(true)}
         className="w-full rounded-xl border border-[#D4AF37] bg-[#142246] py-2.5 text-xs font-black uppercase tracking-wide text-[#D4AF37] disabled:opacity-40"
       >
         Generate {CHANNEL_META[channel].label} QR
